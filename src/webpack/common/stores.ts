@@ -85,6 +85,8 @@ export let QuestStore: t.QuestStore;
 export let PendingReplyStore: t.PendingReplyStore;
 export let ExperimentStore: GenericStore;
 export let UserAffinitiesStore: GenericStore;
+export let SortedGuildStore: GenericStore;
+export let PrivateChannelSortStore: GenericStore;
 
 /**
  * @see jsdoc of {@link t.useStateFromStores}
@@ -140,6 +142,8 @@ waitForStore("ApplicationCommandIndexStore", m => ApplicationCommandIndexStore =
 waitForStore("EditMessageStore", m => EditMessageStore = m);
 waitForStore("PendingReplyStore", m => PendingReplyStore = m);
 waitForStore("ExperimentStore", m => ExperimentStore = m);
+waitForStore("SortedGuildStore", m => SortedGuildStore = m);
+waitForStore("PrivateChannelSortStore", m => PrivateChannelSortStore = m);
 waitForStore("QuestStore", m => QuestStore = m);
 waitForStore("UserAffinitiesV2Store", m => UserAffinitiesStore = m);
 waitForStore("ThemeStore", m => {

@@ -9,12 +9,13 @@ import { definePluginSettings } from "@api/Settings";
 import { openPluginModal } from "@components/settings/tabs/plugins/PluginModal";
 import { showApiKeyWarning } from "@utils/apiKeyWarning";
 import definePlugin, { OptionType, PluginNative } from "@utils/types";
-import { GuildMemberStore, React, SelectedGuildStore, UserStore } from "@webpack/common";
+import { GuildMemberStore, React, SelectedGuildStore, showToast, Toasts, UserStore } from "@webpack/common";
 
 import plugins from "~plugins";
 
 import { groqChat, hasAnyAIKey } from "../zenkordAI/groqManager";
 import { SLANG } from "./engine";
+import { askToConfirm } from "./preview";
 
 const Native = VencordNative.pluginHelpers.AutoCorrect as PluginNative<typeof import("./native")>;
 
@@ -30,8 +31,8 @@ const settings = definePluginSettings({
         type: OptionType.SELECT,
         description: "Main language (French and English are corrected offline and can be mixed in one message)",
         options: [
-            { label: "English", value: "en", default: true },
-            { label: "French", value: "fr" },
+            { label: "French", value: "fr", default: true },
+            { label: "English", value: "en" },
             { label: "Spanish", value: "es" },
             { label: "German", value: "de" },
             { label: "Italian", value: "it" },
@@ -53,10 +54,22 @@ const settings = definePluginSettings({
         description: "French typography: a space before ? ! : ;",
         default: true,
     },
-    languageTool: {
+    grammar: {
+        type: OptionType.SELECT,
+        description: "Grammar check with LanguageTool (conjugation, agreements, pronouns, a/à, ces/c'est…), word for word",
+        options: [
+            { label: "On this computer: unlimited, private (downloads ≈ 300 MB once, uses ≈ 500 MB of RAM)", value: "local", default: true },
+            { label: "Online (api.languagetool.org): no download, 20 messages per minute, messages are sent there", value: "online" },
+            { label: "Off: spelling only", value: "off" },
+        ],
+        onChange(value: string) {
+            if (value === "local") void Native?.startLocalServer?.(settings.store.language ?? "fr");
+        },
+    },
+    preview: {
         type: OptionType.BOOLEAN,
-        description: "Check grammar with LanguageTool (agreements, a/à, ces/c'est, conjugation…). Your messages are sent to api.languagetool.org",
-        default: false,
+        description: "Show the correction before sending or editing (Enter sends it, Escape goes back to the message)",
+        default: true,
     },
     useAI: {
         type: OptionType.BOOLEAN,
@@ -444,7 +457,7 @@ async function correctLocally(text: string): Promise<string> {
 
     try {
         const corrected = await Native.correct(masked, {
-            language: settings.store.language ?? "en",
+            language: settings.store.language ?? "fr",
             punctuation: settings.store.punctuation,
             finalPeriod: settings.store.finalPeriod,
             frenchSpacing: settings.store.frenchSpacing,
@@ -472,19 +485,48 @@ function protectedRanges(text: string): Array<[number, number]> {
     return ranges;
 }
 
+let lastStatusToast = 0;
+
+/** Tells once in a while why grammar is skipped while the local server gets ready. */
+async function notifyLocalServerNotReady() {
+    if (Date.now() - lastStatusToast < 60_000) return;
+    const status = await Native.getLocalServerStatus();
+    if (status.state === "ready") return;
+    lastStatusToast = Date.now();
+    const message = status.state === "error"
+        ? `AutoCorrect : LanguageTool n'a pas pu démarrer (${status.error}). Seule l'orthographe est corrigée.`
+        : status.state === "downloading" || status.state === "extracting"
+            ? `AutoCorrect : installation de LanguageTool (${status.percent} %). Seule l'orthographe est corrigée en attendant.`
+            : "AutoCorrect : LanguageTool démarre. Seule l'orthographe est corrigée en attendant.";
+    showToast(message, Toasts.Type.MESSAGE);
+    if (status.state !== "starting") void Native.startLocalServer(settings.store.language ?? "fr");
+}
+
 async function correctGrammar(text: string): Promise<string> {
-    if (!Native?.checkGrammar) return text;
+    const mode = settings.store.grammar ?? "local";
+    if (mode === "off" || !Native?.checkGrammar) return text;
     try {
-        const matches = await Native.checkGrammar(text, settings.store.language ?? "en");
-        const ranges = protectedRanges(text);
+        if (mode === "local") {
+            const status = await Native.getLocalServerStatus();
+            if (status.state !== "ready") {
+                void notifyLocalServerNotReady();
+                return text;
+            }
+        }
+        // a fix can reveal the next one ("jai oublier" → "j'ai oublier" → "j'ai oublié"):
+        // a second pass on this computer, where checks are free
         let result = text;
-        let limit = text.length;
-        // from the end so the earlier offsets stay valid
-        for (const { offset, length, replacement } of matches.sort((a, b) => b.offset - a.offset)) {
-            const end = offset + length;
-            if (end > limit || ranges.some(([start, stop]) => offset < stop && start < end)) continue;
-            result = result.slice(0, offset) + replacement + result.slice(end);
-            limit = offset;
+        for (let pass = 0; pass < (mode === "local" ? 2 : 1); pass++) {
+            const fixes = await Native.checkGrammar(result, settings.store.language ?? "fr", mode as "local" | "online", protectedRanges(result));
+            if (!fixes.length) break;
+            let limit = result.length;
+            // from the end so the earlier offsets stay valid; overlapping fixes are skipped
+            for (const { offset, length, replacement } of fixes.sort((a, b) => b.offset - a.offset)) {
+                const end = offset + length;
+                if (end > limit) continue;
+                result = result.slice(0, offset) + replacement + result.slice(end);
+                limit = offset;
+            }
         }
         return result;
     } catch (e) {
@@ -498,7 +540,7 @@ async function correctGrammar(text: string): Promise<string> {
 async function correctWithAI(text: string): Promise<string> {
     if (text.trim().length < 3) return text;
 
-    const lang = settings.store.language ?? "en";
+    const lang = settings.store.language ?? "fr";
     const cacheKey = `${lang}\0${text}`;
     const cached = correctionCache.get(cacheKey);
     if (cached != null) return cached;
@@ -636,13 +678,14 @@ const AutoCorrectChatBarButton: ChatBarButtonFactory = ({ type }) => {
 export default definePlugin({
     name: "AutoCorrect",
     enabledByDefault: true,
-    description: "Corrects spelling, grammar and punctuation before sending, word for word and offline (French and English, mixed). Slang and insults are kept and spelled right. Optional grammar check with LanguageTool and AI pass with a ZenkordAI key.",
+    description: "Corrects spelling, conjugation, agreements and punctuation word for word before sending or editing, with a preview to confirm. Grammar runs on LanguageTool installed on this computer: unlimited and private. Slang and insults are kept and spelled right.",
     authors: [{ name: "Zenkord", id: 0n }],
     settings,
 
     start() {
         // downloads the dictionaries once (≈ 9 MB), then loads them from the cache
         Native?.warmup?.();
+        if ((settings.store.grammar ?? "local") === "local") void Native?.startLocalServer?.(settings.store.language ?? "fr");
     },
 
     chatBarButton: {
@@ -650,16 +693,37 @@ export default definePlugin({
         render: AutoCorrectChatBarButton,
     },
 
-    async onBeforeMessageSend(_channelId: string, message: { content: string; }) {
-        if (!settings.store.isActive) return;
-        const original = message.content;
-        if (!original || original.trim().length < 2) return;
-        // bot commands ("!play", ".help", "-skip"…) are sent untouched
-        if (/^[!./$+%=;?-]\S/.test(original.trimStart())) return;
+    onBeforeMessageSend(_channelId: string, message: { content: string; }) {
+        return correctBeforeSending(message, false);
+    },
 
-        let corrected = await correctLocally(original);
-        if (settings.store.languageTool) corrected = await correctGrammar(corrected);
-        if (settings.store.useAI && await hasAnyAIKey()) corrected = await correctWithAI(corrected);
-        if (corrected && corrected !== original) message.content = corrected;
+    onBeforeMessageEdit(_channelId: string, _messageId: string, message: { content: string; }) {
+        return correctBeforeSending(message, true);
     },
 });
+
+/**
+ * Discord waits for this before sending (or saving an edit): the preview is
+ * shown while the message is still in the text box, so replies, attachments
+ * and the other plugins' changes are kept whatever the choice.
+ */
+async function correctBeforeSending(message: { content: string; }, isEdit: boolean): Promise<void | { cancel: boolean; }> {
+    if (!settings.store.isActive) return;
+    const original = message.content;
+    if (!original || original.trim().length < 2) return;
+    // bot commands ("!play", ".help", "-skip"…) are sent untouched
+    if (/^[!./$+%=;?-]\S/.test(original.trimStart())) return;
+
+    let corrected = await correctLocally(original);
+    corrected = await correctGrammar(corrected);
+    if (settings.store.useAI && await hasAnyAIKey()) corrected = await correctWithAI(corrected);
+    if (!corrected || corrected === original) return;
+
+    if (!settings.store.preview) {
+        message.content = corrected;
+        return;
+    }
+    const choice = await askToConfirm(original, corrected, isEdit);
+    if (choice === "cancel") return { cancel: true };
+    if (choice === "corrected") message.content = corrected;
+}

@@ -201,7 +201,8 @@ const LAUGHS = /^(?:mdr+|ptdr+|xptdr+|lol+|lmao+|lmfao+|xd+|jpp+|ahah\w*|haha\w*
 const FR_TABLE = new Map(Object.entries({
     ca: "ça", sava: "ça va", cava: "ça va", jai: "j'ai", jen: "j'en", jy: "j'y", cest: "c'est",
     cetait: "c'était", quil: "qu'il", quils: "qu'ils", quon: "qu'on", quest: "qu'est",
-    questce: "qu'est-ce", dun: "d'un", daccord: "d'accord", aujourdhui: "aujourd'hui",
+    questce: "qu'est-ce", quesque: "qu'est-ce que", queske: "qu'est-ce que", keske: "qu'est-ce que",
+    kesk: "qu'est-ce que", kesske: "qu'est-ce que", qesque: "qu'est-ce que", serieu: "sérieux", dun: "d'un", daccord: "d'accord", aujourdhui: "aujourd'hui",
     aujourdui: "aujourd'hui", nimporte: "n'importe", jusqua: "jusqu'à", jusquau: "jusqu'au", sil: "s'il",
     sils: "s'ils", sest: "s'est", lun: "l'un", lautre: "l'autre", jaime: "j'aime", jadore: "j'adore", jarrive: "j'arrive", javais: "j'avais",
     jetais: "j'étais", jespere: "j'espère", jattends: "j'attends", jaurais: "j'aurais", jirai: "j'irai",

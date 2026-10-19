@@ -56,7 +56,7 @@ const settings = definePluginSettings({
     },
     grammar: {
         type: OptionType.SELECT,
-        description: "Grammar check with LanguageTool (conjugation, agreements, pronouns, a/à, ces/c'est…), word for word",
+        description: "Grammar check, word for word: Grammalecte for French (et/est, a/à, m'a/ma, conjugation, agreements…, 7 MB) then LanguageTool",
         options: [
             { label: "On this computer: unlimited, private (downloads ≈ 300 MB once, uses ≈ 500 MB of RAM)", value: "local", default: true },
             { label: "Online (api.languagetool.org): no download, 20 messages per minute, messages are sent there", value: "online" },
@@ -502,6 +502,21 @@ async function notifyLocalServerNotReady() {
     if (status.state !== "starting") void Native.startLocalServer(settings.store.language ?? "fr");
 }
 
+/**
+ * French only: chat homophones ("qui et chaud", "t'est", "on ses vu") and
+ * Grammalecte (et/est, a/à, m'a/ma, peu/peut, conjugation, participles,
+ * agreement), run on this computer in a few milliseconds.
+ */
+async function correctFrench(text: string): Promise<string> {
+    if ((settings.store.language ?? "fr") !== "fr" || settings.store.grammar === "off" || !Native?.correctFrenchGrammar) return text;
+    try {
+        return await Native.correctFrenchGrammar(text, protectedRanges(text));
+    } catch (e) {
+        console.warn("[AutoCorrect] Grammalecte failed, message kept as is:", e);
+        return text;
+    }
+}
+
 async function correctGrammar(text: string): Promise<string> {
     const mode = settings.store.grammar ?? "local";
     if (mode === "off" || !Native?.checkGrammar) return text;
@@ -678,14 +693,16 @@ const AutoCorrectChatBarButton: ChatBarButtonFactory = ({ type }) => {
 export default definePlugin({
     name: "AutoCorrect",
     enabledByDefault: true,
-    description: "Corrects spelling, conjugation, agreements and punctuation word for word before sending or editing, with an optional preview. Grammar runs on LanguageTool installed on this computer: unlimited and private. Slang and insults are kept and spelled right.",
+    description: "Corrects spelling, conjugation, agreements and punctuation word for word before sending or editing, with an optional preview. Grammar runs on this computer with Grammalecte and LanguageTool: unlimited and private. Slang and insults are kept and spelled right.",
     authors: [{ name: "Zenkord", id: 0n }],
     settings,
 
     start() {
         // downloads the dictionaries once (≈ 9 MB), then loads them from the cache
         Native?.warmup?.();
-        if ((settings.store.grammar ?? "local") === "local") void Native?.startLocalServer?.(settings.store.language ?? "fr");
+        if ((settings.store.grammar ?? "local") === "off") return;
+        if ((settings.store.language ?? "fr") === "fr") void Native?.startGrammalecte?.();
+        if (settings.store.grammar === "local" || settings.store.grammar == null) void Native?.startLocalServer?.(settings.store.language ?? "fr");
     },
 
     chatBarButton: {
@@ -715,6 +732,7 @@ async function correctBeforeSending(message: { content: string; }, isEdit: boole
     if (/^[!./$+%=;?-]\S/.test(original.trimStart())) return;
 
     let corrected = await correctLocally(original);
+    corrected = await correctFrench(corrected);
     corrected = await correctGrammar(corrected);
     if (settings.store.useAI && await hasAnyAIKey()) corrected = await correctWithAI(corrected);
     if (!corrected || corrected === original) return;

@@ -5,11 +5,13 @@
  */
 
 import { ChildProcess, spawn } from "child_process";
+import { createHash } from "crypto";
 import { app } from "electron";
 import { createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "fs";
-import { dirname, join } from "path";
+import { dirname, join, sep } from "path";
 import { Readable } from "stream";
 import { pipeline } from "stream/promises";
+import { createContext, runInContext } from "vm";
 
 import { buildLexicon, correctMessage, CorrectOptions, Lexicon } from "./engine";
 
@@ -272,7 +274,8 @@ const LANGUAGE_TOOL_CODES: Record<string, string> = { en: "en-US", de: "de-DE", 
 // The chat register is kept: no added "ne" ("j'ai pas" stays), no "t'es" → "tu es",
 // no "c'est des" → "ce sont des", no forced subjunctive.
 const DISABLED_CATEGORIES = "CASING,TYPOGRAPHY,CAT_TYPOGRAPHIE,STYLE,REDUNDANCY,PONCTUATION_VIRGULE,PUNCTUATION,CAT_TOURS_CRITIQUES";
-const DISABLED_RULES = "FRENCH_WHITESPACE,UPPERCASE_SENTENCE_START,WHITESPACE_RULE,P_V_PAS,IL_Y_A,SUBJ_SUBOR";
+// OU_PAS rewrites "tu viens ou pas" into "ou non"
+const DISABLED_RULES = "FRENCH_WHITESPACE,UPPERCASE_SENTENCE_START,WHITESPACE_RULE,P_V_PAS,IL_Y_A,SUBJ_SUBOR,OU_PAS";
 // Dictionary spell checkers flag slang, nicknames and the other language of a
 // mixed message: spelling is left to the offline engine. Grammalecte rules chain
 // on neighbouring errors ("sa allait" → "allée").
@@ -322,14 +325,34 @@ function levenshtein(a: string, b: string): number {
 }
 
 const words = (s: string) => s.split(/[\s']+/).filter(Boolean);
+const spaced = (s: string) => s.split(/\s+/).filter(Boolean);
 const NEGATION = /(?:^|\s)(?:ne|n')/i;
 
 /** Word for word only: a fix may correct the words it covers, never reword them. */
 function isWordForWord(original: string, replacement: string): boolean {
     if (!replacement || replacement === original) return false;
-    if (Math.abs(words(original).length - words(replacement).length) > 1) return false;
+    // never an added word ("ça est" → "ça y est"); one less only when two words
+    // are joined ("que il" → "qu'il", "mec la" → "mec-là"), never dropped
+    const before = spaced(original).length;
+    const after = spaced(replacement).length;
+    if (after > before || before - after > 1) return false;
+    if (after < before && !/['’-]/.test(replacement)) return false;
     if (NEGATION.test(replacement) && !NEGATION.test(original)) return false;
-    return levenshtein(plain(original), plain(replacement)) <= Math.max(2, Math.ceil(original.length * 0.5));
+    // short verbs need room: "est" → "sont", "a" → "ont"
+    return levenshtein(plain(original), plain(replacement)) <= Math.max(3, Math.ceil(original.length * 0.5));
+}
+
+/** "elle s'est fait mal", "il s'est fait avoir": both checkers wrongly agree this "fait" */
+function isInvariableFait(flagged: string, after: string): boolean {
+    const next = /^\s*(\p{L}+)/u.exec(after)?.[1] ?? "";
+    return flagged.trim().toLowerCase() === "fait" && /^(?:mal|\p{L}+(?:er|ir|re|oir))$/iu.test(next);
+}
+
+/** Chat forms the checkers wrongly flag ("t'es un bon" is not "t'est"). */
+const KEEP_AS_TYPED = /(?<![\p{L}'’])t['’]es(?![\p{L}'’])/giu;
+
+function keptRanges(text: string): Array<[number, number]> {
+    return [...text.matchAll(KEEP_AS_TYPED)].map((m): [number, number] => [m.index, m.index + m[0].length]);
 }
 
 export interface GrammarFix {
@@ -384,7 +407,8 @@ async function pickReplacement(mode: GrammarMode, text: string, language: string
 export async function checkGrammar(_: unknown, text: string, language: string, mode: GrammarMode, protectedRanges: Array<[number, number]>): Promise<GrammarFix[]> {
     if (mode === "local" && localState !== "ready") return [];
     const matches = (await queryLanguageTool(mode, text, language))
-        .filter(m => !protectedRanges.some(([start, stop]) => m.offset < stop && start < m.offset + m.length));
+        .filter(m => ![...protectedRanges, ...keptRanges(text)].some(([start, stop]) => m.offset < stop && start < m.offset + m.length))
+        .filter(m => !isInvariableFait(text.slice(m.offset, m.offset + m.length), text.slice(m.offset + m.length)));
 
     const fixes: GrammarFix[] = [];
     for (const m of matches) {
@@ -392,6 +416,246 @@ export async function checkGrammar(_: unknown, text: string, language: string, m
         if (replacement != null) fixes.push({ offset: m.offset, length: m.length, replacement });
     }
     return fixes;
+}
+
+// ── Grammalecte (French grammar, in this process) ──────────────────────────────
+// Grammalecte (GPL 3, grammalecte.net) is the reference French grammar checker:
+// et/est, a/à, ces/c'est, m'a/ma, peu/peut, conjugation, past participles,
+// agreement… Its JavaScript engine ships in the Firefox add-on, which is
+// downloaded once (7 MB, checksum verified) and run in a sandbox that mimics the
+// add-on's worker: a check takes a few milliseconds.
+
+const GL_URL = "https://addons.mozilla.org/firefox/downloads/file/4643560/grammalecte_fr-2.3.0.xpi";
+const GL_SHA256 = "443030004dbf62ecd5fc42f7b96872b96c9e3765f1cba4704a2a4170bb945256";
+const GL_FILES = [
+    "graphspell/helpers.js", "graphspell/str_transform.js", "graphspell/char_player.js", "graphspell/lexgraph_fr.js",
+    "graphspell/ibdawg.js", "graphspell/spellchecker.js", "text.js", "graphspell/tokenizer.js", "fr/conj.js",
+    "fr/mfsp.js", "fr/phonet.js", "fr/thesaurus.js", "fr/cregex.js", "fr/gc_options.js", "fr/gc_functions.js",
+    "fr/gc_rules.js", "fr/gc_rules_graph.js", "fr/gc_engine.js",
+];
+// confusions, phrases, agreement, infinitive, conjugation, past participle,
+// imperative, questions, verb mood, elision, hyphens. Left out: typography,
+// punctuation and case (offline engine), style, pleonasms and "ne" in negations.
+const GL_KEPT_TYPES = new Set(["conf", "loc", "gn", "infi", "conj", "ppas", "imp", "inte", "vmode", "eleu", "tu"]);
+const GL_MAX_FIXES = 12;
+
+interface GrammalecteError {
+    nStart: number;
+    nEnd: number;
+    sRuleId: string;
+    sType: string;
+    aSuggestions?: string[];
+}
+
+let grammalecte: { parse(text: string): GrammalecteError[]; } | null = null;
+let grammalecteLoading: Promise<void> | null = null;
+
+async function installGrammalecte(): Promise<string> {
+    const dir = join(cacheDir(), "grammalecte-2.3.0");
+    const engine = join(dir, "grammalecte", "fr", "gc_engine.js");
+    if (existsSync(engine)) return join(dir, "grammalecte");
+
+    const res = await fetch(GL_URL, { signal: AbortSignal.timeout(120_000) });
+    if (!res.ok) throw new Error(`Grammalecte download failed (HTTP ${res.status})`);
+    const data = Buffer.from(await res.arrayBuffer());
+    if (createHash("sha256").update(data).digest("hex") !== GL_SHA256) throw new Error("Grammalecte download is corrupted");
+
+    const archive = join(cacheDir(), "grammalecte.xpi");
+    writeFileSync(archive, data);
+    rmSync(dir, { recursive: true, force: true });
+    try {
+        await extract(archive, dir);
+    } finally {
+        rmSync(archive, { force: true });
+    }
+    if (!existsSync(engine)) throw new Error("Grammalecte archive is incomplete");
+    return join(dir, "grammalecte");
+}
+
+function loadGrammalecte(): Promise<void> {
+    if (grammalecte) return Promise.resolve();
+    grammalecteLoading ??= (async () => {
+        try {
+            const root = await installGrammalecte();
+            const resource = (p: string) => join(root, "..", p);
+            // the add-on reads its data with a synchronous XMLHttpRequest in a worker
+            class FileRequest {
+                url = "";
+                responseText = "";
+                open(_method: string, url: string) { this.url = url; }
+                overrideMimeType() { }
+                send() { this.responseText = readFileSync(this.url, "utf8"); }
+            }
+            const sandbox: Record<string, unknown> = {
+                console: { ...console, log() { } },
+                XMLHttpRequest: FileRequest,
+                browser: { runtime: { getURL: resource } },
+            };
+            sandbox.self = sandbox;
+            createContext(sandbox);
+            for (const file of GL_FILES) runInContext(readFileSync(join(root, file), "utf8"), sandbox, { filename: file });
+            const dictionaries = join(root, "graphspell", "_dictionaries").split(sep).join("/");
+            runInContext(`gc_engine.load("Server", "aHSL", ${JSON.stringify(dictionaries)});`, sandbox);
+            const parse = runInContext("(text) => Array.from(gc_engine.parse(text, 'FR', false, null, false))", sandbox);
+            grammalecte = { parse };
+        } catch (e) {
+            console.warn("[AutoCorrect] Grammalecte unavailable:", e);
+        } finally {
+            grammalecteLoading = null;
+        }
+    })();
+    return grammalecteLoading;
+}
+
+export function startGrammalecte(_: unknown): Promise<void> {
+    return loadGrammalecte();
+}
+
+const glErrors = (text: string) => grammalecte!.parse(text).filter(e => GL_KEPT_TYPES.has(e.sType));
+// Grammalecte suggests typographic apostrophes; chat uses the straight one
+const straight = (s: string) => s.replace(/[’ʼ]/g, "'");
+
+// ── Chat homophones neither checker sees ──
+// Each rule only fires where the typed form cannot be right, so nothing correct
+// is ever rewritten. The checkers then do the agreement ("les gens qui est
+// chaud" → "qui sont chauds").
+
+/** words after which "et" really is "and": pronouns, determiners, linking words */
+const AFTER_AND = new Set((
+    "moi toi lui elle elles eux nous vous il ils je j tu on les le la l un une des du de d mon ma mes ton ta tes son sa ses " +
+    "notre nos votre vos leur leurs ce cet cette ces puis alors après apres aussi ou mais donc que qu qui quoi quand comme " +
+    "si s y en à a au aux pour par avec sans tout tous toute toutes plus moins encore surtout même meme pas rien personne"
+).split(" "));
+const PARTICIPLE = String.raw`\p{L}+(?:é|ée|és|ées|i|ie|is|ies|u|ue|us|ues|it|ite|its|ites|t|ts)`;
+const W = String.raw`(?<![\p{L}'’])`;
+const E = String.raw`(?![\p{L}'’])`;
+
+function matchCase(typed: string, fixed: string): string {
+    return typed[0] && typed[0] !== typed[0].toLowerCase() ? fixed[0].toUpperCase() + fixed.slice(1) : fixed;
+}
+
+const CHAT_RULES: Array<[RegExp, (m: string, ...groups: string[]) => string]> = [
+    // "t'est" and "j'est" do not exist: "je t'est dit" → "je t'ai dit", otherwise "t'es"
+    [new RegExp(`${W}(je\\s+)t['’]est${E}`, "giu"), (_m, je) => `${je}t'ai`],
+    [new RegExp(`${W}t['’]est${E}`, "giu"), m => matchCase(m, "t'es")],
+    [new RegExp(`${W}j['’]est${E}`, "giu"), m => matchCase(m, "j'ai")],
+    [new RegExp(`${W}c['’]et${E}`, "giu"), m => matchCase(m, "c'est")],
+    // "il et malade", "les gens qui et chaud", "ça et grave" → est
+    [new RegExp(`${W}(qui|il|elle|on|ça|ca|sa|cela|ceci)(\\s+)et(\\s+)(\\p{L}+)`, "giu"), (m, subject, s1, s2, next) =>
+        AFTER_AND.has(next.toLowerCase()) ? m : `${subject}${s1}est${s2}${next}`],
+    // "on ses vu", "il c'est trompé" → s'est
+    [new RegExp(`${W}(on|il|elle|ça|ca)(\\s+)(?:ses|ces|cest|c['’]est)(\\s+)(${PARTICIPLE})${E}`, "giu"), (_m, subject, s1, s2, participle) =>
+        `${subject}${s1}s'est${s2}${participle}`],
+    // "je les est vu", "je l'est vu" → ai
+    [new RegExp(`${W}(je\\s+)(les\\s+|la\\s+|le\\s+|l['’]|t['’]|te\\s+|vous\\s+|lui\\s+|leur\\s+|y\\s+|en\\s+)est(\\s+)(${PARTICIPLE})${E}`, "giu"), (_m, je, pronoun, s, participle) =>
+        `${je}${pronoun}ai${s}${participle}`],
+];
+
+function applyChatRules(text: string, ranges: Array<[number, number]>): string {
+    let result = text;
+    for (const [re, fix] of CHAT_RULES) {
+        result = result.replace(re, (m: string, ...args: any[]) => {
+            const offset = args[args.length - 2] as number;
+            if (ranges.some(([start, stop]) => offset < stop && start < offset + m.length)) return m;
+            return fix(m, ...args.slice(0, -2));
+        });
+    }
+    return result;
+}
+
+/** what follows the verb "a": a masculine past participle ("a mangé", "a dit", "a fait", "a pris") or "pas", "jamais"… */
+const AFTER_HAS = /^(?:\p{L}+(?:é|és|i|is|it|its|u|us|t|ts|ert|aint)|pas|plus|jamais|rien|tout|toujours|déjà|deja|encore|bien|trop|besoin|envie|peur|raison|tort|faim|soif|froid|chaud|mal|été|eu)$/iu;
+
+const PLURAL_DETERMINERS = new Set(["les", "des", "ces", "mes", "tes", "ses", "nos", "vos", "leurs", "aux", "quelques", "plusieurs"]);
+
+function pluralOf(noun: string): string {
+    if (/[sxz]$/i.test(noun)) return noun;
+    if (/(?:eau|au|eu)$/i.test(noun)) return noun + "x";
+    if (/al$/i.test(noun)) return noun.slice(0, -2) + "aux";
+    return noun + "s";
+}
+
+/**
+ * Fixes French grammar one error at a time, from the left, parsing again after
+ * each fix: a fix often clears the next "error" ("il ma dit" → "m'a" makes
+ * "dit" correct again). A suggestion is kept only when Grammalecte finds no
+ * error left on that spot once it is in the sentence.
+ */
+export async function correctFrenchGrammar(_: unknown, text: string, protectedRanges: Array<[number, number]>): Promise<string> {
+    const ruled = applyChatRules(text, protectedRanges);
+    if (!grammalecte) {
+        void loadGrammalecte();
+        return ruled;
+    }
+    let result = ruled;
+    // the chat rules change lengths by a character or two: shift the ranges after each change
+    let ranges = ruled === text ? protectedRanges.map(([a, b]): [number, number] => [a, b]) : shiftRanges(text, ruled, protectedRanges);
+    const skipped = new Set<string>();
+
+    for (let fixes = 0; fixes < GL_MAX_FIXES; fixes++) {
+        const error = glErrors(result).find(e =>
+            !skipped.has(`${e.sRuleId}@${e.nStart}`) &&
+            ![...ranges, ...keptRanges(result)].some(([start, stop]) => e.nStart < stop && start < e.nEnd)
+        );
+        if (!error) break;
+
+        const original = result.slice(error.nStart, error.nEnd);
+        const firstWord = plain(words(original)[0] ?? "");
+        const suggestions = error.aSuggestions ?? [];
+        // "qui jouent a fortnite": Grammalecte reads "a" as the verb ("ont");
+        // without a past participle after it, the preposition "à" comes first
+        const nextWord = /^\s*(\p{L}+)/u.exec(result.slice(error.nEnd))?.[1] ?? "";
+        const preposition = original === "a" && !AFTER_HAS.test(nextWord) ? ["à"] : [];
+        const candidates = [...preposition, ...suggestions]
+            .slice(0, MAX_CANDIDATES)
+            .map(straight)
+            // Grammalecte sometimes includes the trailing space in the span ("si " → "s'")
+            .map(s => original.endsWith(" ") && !s.endsWith(" ") && !s.endsWith("'") ? s + " " : s)
+            .filter(s => isWordForWord(original.trim(), s.trim()) || (original.trim() !== s.trim() && /'$/.test(s)))
+            .map((value, rank) => ({ value, rank, keepsFirst: plain(words(value)[0] ?? "") === firstWord, distance: levenshtein(plain(original), plain(value)) }))
+            .sort((a, b) => Number(b.keepsFirst) - Number(a.keepsFirst) || a.distance - b.distance || a.rank - b.rank);
+
+        const accepted = (start: number, end: number, value: string) => {
+            const candidateText = result.slice(0, start) + value + result.slice(end);
+            const stop = start + value.length;
+            // hyphen remarks ("mecs la" → "mecs-là") are cosmetic and must not block a fix
+            return !glErrors(candidateText).some(e => e.sType !== "tu" && e.nStart < stop && start < e.nEnd);
+        };
+
+        // "ces mec" → Grammalecte offers "ce mec": keep the determiner typed and put the noun in the plural
+        let fix: { start: number; end: number; value: string; } | null = null;
+        if (PLURAL_DETERMINERS.has(original.trim().toLowerCase())) {
+            const next = /^(\s+)(\p{L}+)/u.exec(result.slice(error.nEnd));
+            if (next) {
+                const start = error.nStart;
+                const end = error.nEnd + next[0].length;
+                const value = original + next[1] + pluralOf(next[2]);
+                if (value !== result.slice(start, end) && accepted(start, end, value)) fix = { start, end, value };
+            }
+        }
+        if (!fix && !isInvariableFait(original, result.slice(error.nEnd))) {
+            const chosen = candidates.find(({ value }) => accepted(error.nStart, error.nEnd, value));
+            if (chosen) fix = { start: error.nStart, end: error.nEnd, value: chosen.value };
+        }
+        if (!fix) {
+            skipped.add(`${error.sRuleId}@${error.nStart}`);
+            continue;
+        }
+
+        result = result.slice(0, fix.start) + fix.value + result.slice(fix.end);
+        const delta = fix.value.length - (fix.end - fix.start);
+        const fixEnd = fix.end;
+        ranges = ranges.map(([a, b]): [number, number] => a >= fixEnd ? [a + delta, b + delta] : [a, b]);
+    }
+    return result;
+}
+
+/** Moves the protected ranges along with the small edits of the chat rules (common prefix/suffix). */
+function shiftRanges(before: string, after: string, ranges: Array<[number, number]>): Array<[number, number]> {
+    let prefix = 0;
+    while (prefix < before.length && prefix < after.length && before[prefix] === after[prefix]) prefix++;
+    const delta = after.length - before.length;
+    return ranges.map(([a, b]): [number, number] => a >= prefix ? [a + delta, b + delta] : [a, b]);
 }
 
 export async function correct(_: unknown, text: string, opts: CorrectOptions): Promise<string> {

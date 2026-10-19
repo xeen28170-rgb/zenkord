@@ -68,8 +68,8 @@ const settings = definePluginSettings({
     },
     preview: {
         type: OptionType.BOOLEAN,
-        description: "Show the correction before sending or editing (Enter sends it, Escape goes back to the message)",
-        default: true,
+        description: "Show the correction before sending or editing (Enter sends it, Escape goes back to the message). Off: corrected and sent right away",
+        default: false,
     },
     useAI: {
         type: OptionType.BOOLEAN,
@@ -678,7 +678,7 @@ const AutoCorrectChatBarButton: ChatBarButtonFactory = ({ type }) => {
 export default definePlugin({
     name: "AutoCorrect",
     enabledByDefault: true,
-    description: "Corrects spelling, conjugation, agreements and punctuation word for word before sending or editing, with a preview to confirm. Grammar runs on LanguageTool installed on this computer: unlimited and private. Slang and insults are kept and spelled right.",
+    description: "Corrects spelling, conjugation, agreements and punctuation word for word before sending or editing, with an optional preview. Grammar runs on LanguageTool installed on this computer: unlimited and private. Slang and insults are kept and spelled right.",
     authors: [{ name: "Zenkord", id: 0n }],
     settings,
 

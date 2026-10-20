@@ -138,15 +138,15 @@ export function pingServer(): Promise<boolean> {
     });
 }
 
-export function findNightcordRoot(): string | null {
+export function findZenkordRoot(): string | null {
     const candidates = [
         process.cwd(),
         path.resolve(__dirname, "../../.."),
         path.resolve(__dirname, "../../../.."),
         path.resolve(__dirname, "../../../../.."),
-        // Nightcord .exe installer locations (Windows)
-        process.env.APPDATA ? path.join(process.env.APPDATA, "Nightcord") : null,
-        process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "Nightcord") : null,
+        // Zenkord .exe installer locations (Windows)
+        process.env.APPDATA ? path.join(process.env.APPDATA, "Zenkord") : null,
+        process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "Zenkord") : null,
         process.env.APPDATA ? path.join(process.env.APPDATA, "nightcord") : null,
     ].filter(Boolean) as string[];
 
@@ -237,9 +237,9 @@ async function getInstallInfo(customRoot?: string): Promise<InstallInfo> {
     const appDir = primary?.appDir || path.join(discordRoot, "app-1.0.9257");
     const clientLabel = primary?.label || "Discord";
 
-    const nightcordRoot = findNightcordRoot();
+    const nightcordRoot = findZenkordRoot();
     const ghostPluginPath = nightcordRoot
-        ? path.join(nightcordRoot, "src", "nightcordplugins", "ghostClient")
+        ? path.join(nightcordRoot, "src", "zenkordplugins", "ghostClient")
         : "Built-in (ZenKord Core)";
 
     const persistentServerPath = path.join(app.getPath("userData"), "ghost-server");
@@ -247,7 +247,7 @@ async function getInstallInfo(customRoot?: string): Promise<InstallInfo> {
         ? persistentServerPath
         : (nightcordRoot && fs.existsSync(path.join(nightcordRoot, "ghost-server")) ? path.join(nightcordRoot, "ghost-server") : persistentServerPath);
 
-    // ghostClient plugin is built into Nightcord core!
+    // ghostClient plugin is built into Zenkord core!
     const isPluginPresent = nightcordRoot ? fs.existsSync(path.join(ghostPluginPath, "index.tsx")) : true;
     const isServerPresent = fs.existsSync(path.join(ghostServerPath, "server.js"));
     const isServerRunning = await pingServer();
@@ -322,7 +322,7 @@ async function fetchJson(urlStr: string, headers: Record<string, string> = {}, m
         const client = urlObj.protocol === "https:" ? https : http;
         const req = client.get(urlStr, {
             headers: {
-                "User-Agent": "Nightcord-GhostClientInstaller",
+                "User-Agent": "Zenkord-GhostClientInstaller",
                 "Accept": "application/json",
                 ...headers
             }
@@ -437,7 +437,7 @@ async function resolveLatestReleaseDownloadUrl(inputUrl: string): Promise<{ down
 
         try {
             log(`INFO: Querying GitHub latest release: ${apiLatest}`);
-            const latest = await fetchJson(apiLatest, { "User-Agent": "Nightcord-GhostClientInstaller" });
+            const latest = await fetchJson(apiLatest, { "User-Agent": "Zenkord-GhostClientInstaller" });
             const downloadUrl = extractZipUrlFromRelease(latest);
             if (downloadUrl) {
                 const tag = latest.tag_name || latest.name;
@@ -496,7 +496,7 @@ function downloadFile(
         }
 
         const client = url.startsWith("https://") ? https : http;
-        const req = client.get(url, { headers: { "User-Agent": "Nightcord-GhostClientInstaller" } }, res => {
+        const req = client.get(url, { headers: { "User-Agent": "Zenkord-GhostClientInstaller" } }, res => {
             if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
                 const nextUrl = new URL(res.headers.location, url).toString();
                 return downloadFile(nextUrl, dest, onProgress, maxRedirects - 1).then(resolve).catch(reject);
@@ -787,7 +787,7 @@ export async function patchGhostClient(_: Electron.IpcMainInvokeEvent, options: 
     const tempDir = path.join(os.tmpdir(), "nightcord_ghost_download");
 
     try {
-        const nightcordRoot = findNightcordRoot();
+        const nightcordRoot = findZenkordRoot();
         const localServerDir = nightcordRoot ? path.join(nightcordRoot, "ghost-server") : null;
         let serverSource: string | null = null;
         let pluginSource: string | null = null;
@@ -902,7 +902,7 @@ export async function patchGhostClient(_: Electron.IpcMainInvokeEvent, options: 
         if (nightcordRoot) {
             log(`INFO: ZenKord repository detected at: ${nightcordRoot}`);
             if (pluginSource) {
-                const pluginDest = path.join(nightcordRoot, "src", "nightcordplugins", "ghostClient");
+                const pluginDest = path.join(nightcordRoot, "src", "zenkordplugins", "ghostClient");
                 if (path.resolve(pluginSource) !== path.resolve(pluginDest)) {
                     log(`INFO: Copying plugin files to: ${pluginDest}`);
                     await copyDir(pluginSource, pluginDest);
@@ -1048,7 +1048,7 @@ export async function revertGhostClient(_: Electron.IpcMainInvokeEvent, options:
             log("OK: Persistent server files removed.");
         }
 
-        const nightcordRoot = findNightcordRoot();
+        const nightcordRoot = findZenkordRoot();
         if (nightcordRoot) {
             const repoServerDest = path.join(nightcordRoot, "ghost-server");
             if (fs.existsSync(repoServerDest)) {

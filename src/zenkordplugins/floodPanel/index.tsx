@@ -56,7 +56,7 @@ export default definePlugin({
     name: "FloodPanel",
     description: "Envoie une série de messages dans un salon avec un délai de sécurité. Utilise les phrases intégrées ou une liste personnalisée.",
     authors: [EquicordDevs.nobody],
-    enabledByDefault: false,
+    enabledByDefault: true,
     settings,
 
     chatBarButton: {

@@ -264,7 +264,7 @@ function isMessageObject(m: unknown): m is LoggedMessageJSON {
 
 export default definePlugin({
     name: "MessageLoggerEnhanced",
-    enabledByDefault: false,
+    enabledByDefault: true,
     authors: [Devs.Aria, EquicordDevs.keircn],
     description: "Improves MessageLogger with edited message history, ghost ping detection and more",
     tags: ["Chat", "Servers"],

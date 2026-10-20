@@ -1,19 +1,19 @@
 /*
- * Nightcord, a Discord client mod
- * Copyright (c) 2026 Nightcord contributors
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { DataStore } from "@api/index";
 import { findGroupChildrenByChildId, NavContextMenuPatchCallback } from "@api/ContextMenu";
-import definePlugin from "@utils/types";
-import { Avatar, ChannelStore, Constants, FluxDispatcher, GuildActions, GuildStore, Menu, PermissionsBits, PermissionStore, React, RestAPI, ScrollerThin, SelectedGuildStore, Text, UserStore, VoiceActions, VoiceStateStore } from "@webpack/common";
+import { DataStore } from "@api/index";
 import { Card } from "@components/Card";
 import { Flex, FlexAlign, FlexDirection, FlexJustify } from "@components/Flex";
 import { Switch } from "@components/Switch";
-import { t } from "../autoTranslateNightcord";
-
+import definePlugin from "@utils/types";
 import { findByPropsLazy } from "@webpack";
+import { Avatar, Constants, GuildStore, Menu, PermissionsBits, PermissionStore, React, RestAPI, ScrollerThin, SelectedGuildStore, UserStore, VoiceStateStore } from "@webpack/common";
+
+import { t } from "../autoTranslateZenkord";
 const GuildVoiceActions = findByPropsLazy("setServerMute", "setChannel") ?? findByPropsLazy("setServerMute");
 
 // Key format: `${guildId}:${userId}`

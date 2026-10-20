@@ -1,13 +1,14 @@
 /*
- * Nightcord, a Discord client mod
- * Copyright (c) 2026 Nightcord contributors
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { Button, React } from "@webpack/common";
+
+import { t } from "../autoTranslateZenkord";
 import { screenFreezeEngine } from "./engine";
 import { ScreenFreezeState } from "./types";
-import { t } from "../autoTranslateNightcord";
 
 export function ScreenFreezeFloatingIndicator({ keyComboText }: { keyComboText: string; }) {
     const [state, setState] = React.useState<ScreenFreezeState>(() => screenFreezeEngine.getState());

@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -189,7 +189,7 @@ export function patchWebmSeekable(inputBuffer: Uint8Array | Buffer, durationMs: 
                         clusters.push({ timecode: clusterTime, segmentOffset: clusterOffset });
                     }
 
-                    if (subSize.value === 0x01FFFFFFFFFFFFFF || subSize.value === -1) {
+                    if (subSize.value === 2 ** 57 || subSize.value === -1) {
                         // Unknown size cluster, scan next element
                         subPos = subDataOffset;
                     } else {
@@ -223,7 +223,7 @@ export function patchWebmSeekable(inputBuffer: Uint8Array | Buffer, durationMs: 
             cuePoints.push(cuePointEl);
         }
 
-        let totalCuesLength = cuePoints.reduce((acc, cp) => acc + cp.length, 0);
+        const totalCuesLength = cuePoints.reduce((acc, cp) => acc + cp.length, 0);
         const cuesContent = new Uint8Array(totalCuesLength);
         let cuesOffset = 0;
         for (const cp of cuePoints) {

@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -427,7 +427,7 @@ export function startMutualScannerRun(ownerId: string | null, config: MutualScan
 
             await addMutualScannerRun(ownerId, run);
         } else if (result.status === "cancelled") {
-            showToast(`Mutual scan paused/cancelled. You can resume it later.`, Toasts.Type.MESSAGE);
+            showToast("Mutual scan paused/cancelled. You can resume it later.", Toasts.Type.MESSAGE);
         } else {
             await clearMutualScannerProgress(ownerId);
         }

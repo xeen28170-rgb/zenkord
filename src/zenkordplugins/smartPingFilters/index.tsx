@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -50,8 +50,8 @@ export default definePlugin({
             if (!myId) return;
 
             // Verify if the current user is mentioned
-            const isMentioned = message.mentions?.some((m: any) => m.id === myId) || 
-                                message.mention_everyone || 
+            const isMentioned = message.mentions?.some((m: any) => m.id === myId) ||
+                                message.mention_everyone ||
                                 (message.mention_roles && message.mention_roles.length > 0);
 
             if (!isMentioned) return;

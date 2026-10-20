@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Zenkord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -14,11 +14,11 @@
     width: 16px !important;
     height: 16px !important;
     display: block !important;
-    color: currentColor !important;
+    color: currentcolor !important;
 }
 
 .nc-copy-profile-id-button .vc-ic-save-icon path {
-    fill: currentColor !important;
+    fill: currentcolor !important;
 }
 
 /* Ensure high contrast black on light profiles / light themes */

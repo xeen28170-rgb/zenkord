@@ -1,6 +1,6 @@
 /*
- * Nightcord, a Discord client mod
- * Copyright (c) 2026 Nightcord Team
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -29,7 +29,7 @@ const BASE32_CHARS: Record<string, number> = {
 
 export function base32ToBuffer(secret: string): Uint8Array {
     const clean = secret.toUpperCase().replace(/[\s\-_=]/g, "");
-    const length = clean.length;
+    const { length } = clean;
     const bufferSize = Math.floor((length * 5) / 8);
     const buffer = new Uint8Array(bufferSize);
 
@@ -99,7 +99,7 @@ export async function generateTOTP(secret: string, options: GenerateOptions = {}
 
     const offset = parseInt(signatureHex.slice(-1), 16) * 2;
     const masked = parseInt(signatureHex.slice(offset, offset + 8), 16) & 0x7fffffff;
-    let otp = (masked % Math.pow(10, digits)).toString().padStart(digits, "0");
+    const otp = (masked % Math.pow(10, digits)).toString().padStart(digits, "0");
 
     const periodMs = period * 1000;
     const expires = Math.ceil((timestamp + 1) / periodMs) * periodMs;

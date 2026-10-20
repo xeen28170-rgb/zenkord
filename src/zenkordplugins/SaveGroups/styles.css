@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Zenkord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -41,7 +41,7 @@
 .vc-savegroups-banner-title {
     font-size: 14px;
     font-weight: 600;
-    color: var(--header-primary, #ffffff);
+    color: var(--header-primary, #fff);
     line-height: 18px;
 }
 
@@ -65,5 +65,5 @@
 
 .vc-savegroups-banner-btn:hover {
     background: var(--button-danger-background, #da373c);
-    color: #ffffff;
+    color: #fff;
 }

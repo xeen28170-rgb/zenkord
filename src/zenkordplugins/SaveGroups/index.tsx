@@ -1,16 +1,16 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import "./styles.css";
 
+import type { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { DataStore } from "@api/index";
 import { showNotification } from "@api/Notifications";
 import { definePluginSettings } from "@api/Settings";
 import definePlugin, { OptionType } from "@utils/types";
-import type { NavContextMenuPatchCallback } from "@utils/types";
 import { findByCodeLazy, findByProps, findStore, waitFor } from "@webpack";
 import {
     Alerts,
@@ -27,7 +27,8 @@ import {
     UserStore
 } from "@webpack/common";
 import { NavigationRouter } from "@webpack/common/utils";
-import { t } from "../autoTranslateNightcord";
+
+import { t } from "../autoTranslateZenkord";
 
 const DATA_STORE_SAVED_KEY = "Zenkord_SaveGroups_SavedEntries";
 const DATA_STORE_KNOWN_KEY = "Zenkord_SaveGroups_KnownActiveEntries";
@@ -119,7 +120,7 @@ let unpatchHTTPDelete: (() => void) | null = null;
 let unpatchRestGet: (() => void) | null = null;
 let unpatchRestDel: (() => void) | null = null;
 let unpatchRestDelete: (() => void) | null = null;
-let unpatchCloseMethods: (() => void)[] = [];
+const unpatchCloseMethods: (() => void)[] = [];
 
 let channelStoreListener: (() => void) | null = null;
 let sidebarObserver: MutationObserver | null = null;
@@ -1035,14 +1036,14 @@ function handleChannelSelect(channelId: string) {
 }
 
 function patchFluxDispatcher() {
-    if (!FluxDispatcher || (FluxDispatcher as any).__nightcordSaveGroupsPatched) return;
-    (FluxDispatcher as any).__nightcordSaveGroupsPatched = true;
+    if (!FluxDispatcher || (FluxDispatcher as any).__zenkordSaveGroupsPatched) return;
+    (FluxDispatcher as any).__zenkordSaveGroupsPatched = true;
 
     const origDispatch = FluxDispatcher.dispatch;
     FluxDispatcher.dispatch = function(action: any) {
         if (!action) return origDispatch.apply(this, arguments as any);
 
-        const type = action.type;
+        const { type } = action;
 
         if (type === "CHANNEL_CREATE") {
             const ch = action.channel;
@@ -1068,7 +1069,7 @@ function patchFluxDispatcher() {
         }
 
         if (type === "CHANNEL_UPDATES") {
-            const channels = action.channels;
+            const { channels } = action;
             if (Array.isArray(channels)) {
                 const currentUserId = UserStore.getCurrentUser()?.id;
                 for (const ch of channels) {
@@ -1149,7 +1150,7 @@ function patchFluxDispatcher() {
 
     unpatchFluxDispatch = () => {
         FluxDispatcher.dispatch = origDispatch;
-        delete (FluxDispatcher as any).__nightcordSaveGroupsPatched;
+        delete (FluxDispatcher as any).__zenkordSaveGroupsPatched;
     };
 }
 
@@ -1167,7 +1168,7 @@ function patchManualLeaveTracking() {
             ];
 
             for (const method of closeMethods) {
-                if (typeof mod[method] === "function" && !mod[method].__nightcordSaveGroupsTracked) {
+                if (typeof mod[method] === "function" && !mod[method].__zenkordSaveGroupsTracked) {
                     const origFn = mod[method];
                     mod[method] = function(channelId: string, ...args: any[]) {
                         if (channelId) {
@@ -1175,10 +1176,10 @@ function patchManualLeaveTracking() {
                         }
                         return origFn.apply(this, [channelId, ...args]);
                     };
-                    mod[method].__nightcordSaveGroupsTracked = true;
+                    mod[method].__zenkordSaveGroupsTracked = true;
                     unpatchCloseMethods.push(() => {
                         mod[method] = origFn;
-                        delete mod[method].__nightcordSaveGroupsTracked;
+                        delete mod[method].__zenkordSaveGroupsTracked;
                     });
                 }
             }
@@ -1327,8 +1328,8 @@ function patchChannelStore() {
 }
 
 function patchPrivateChannelSortStore(sortStore: any) {
-    if (!sortStore || (sortStore as any).__nightcordSaveGroupsPatched) return;
-    (sortStore as any).__nightcordSaveGroupsPatched = true;
+    if (!sortStore || (sortStore as any).__zenkordSaveGroupsPatched) return;
+    (sortStore as any).__zenkordSaveGroupsPatched = true;
 
     const sortUnpatches: (() => void)[] = [];
     const patchSortFn = (fnName: string) => {
@@ -1363,7 +1364,7 @@ function patchPrivateChannelSortStore(sortStore: any) {
 
             sortUnpatches.push(() => {
                 sortStore[fnName] = orig;
-                delete (sortStore as any).__nightcordSaveGroupsPatched;
+                delete (sortStore as any).__zenkordSaveGroupsPatched;
             });
         }
     };
@@ -1388,7 +1389,7 @@ function patchNetworkLayer() {
 
     // 1. Intercept RestAPI.get & RestAPI.del (imported directly from @webpack/common)
     if (RestAPI) {
-        if (typeof RestAPI.get === "function" && !(RestAPI.get as any).__nightcordSaveGroupsPatched) {
+        if (typeof RestAPI.get === "function" && !(RestAPI.get as any).__zenkordSaveGroupsPatched) {
             const origRestGet = RestAPI.get;
             RestAPI.get = function(opts: any) {
                 const url = typeof opts === "string" ? opts : opts?.url;
@@ -1430,44 +1431,44 @@ function patchNetworkLayer() {
                 }
                 return origRestGet.apply(this, arguments as any);
             };
-            (RestAPI.get as any).__nightcordSaveGroupsPatched = true;
+            (RestAPI.get as any).__zenkordSaveGroupsPatched = true;
             unpatchRestGet = () => {
                 RestAPI.get = origRestGet;
-                delete (RestAPI.get as any).__nightcordSaveGroupsPatched;
+                delete (RestAPI.get as any).__zenkordSaveGroupsPatched;
             };
         }
 
-        if (typeof RestAPI.del === "function" && !(RestAPI.del as any).__nightcordSaveGroupsPatched) {
+        if (typeof RestAPI.del === "function" && !(RestAPI.del as any).__zenkordSaveGroupsPatched) {
             const origRestDel = RestAPI.del;
             RestAPI.del = function(opts: any, ...args: any[]) {
                 checkDeleteUrl(opts);
                 return origRestDel.apply(this, [opts, ...args]);
             };
-            (RestAPI.del as any).__nightcordSaveGroupsPatched = true;
+            (RestAPI.del as any).__zenkordSaveGroupsPatched = true;
             unpatchRestDel = () => {
                 RestAPI.del = origRestDel;
-                delete (RestAPI.del as any).__nightcordSaveGroupsPatched;
+                delete (RestAPI.del as any).__zenkordSaveGroupsPatched;
             };
         }
 
-        if (typeof (RestAPI as any).delete === "function" && !((RestAPI as any).delete as any).__nightcordSaveGroupsPatched) {
+        if (typeof (RestAPI as any).delete === "function" && !((RestAPI as any).delete as any).__zenkordSaveGroupsPatched) {
             const origRestDelete = (RestAPI as any).delete;
             (RestAPI as any).delete = function(opts: any, ...args: any[]) {
                 checkDeleteUrl(opts);
                 return origRestDelete.apply(this, [opts, ...args]);
             };
-            ((RestAPI as any).delete as any).__nightcordSaveGroupsPatched = true;
+            ((RestAPI as any).delete as any).__zenkordSaveGroupsPatched = true;
             unpatchRestDelete = () => {
                 (RestAPI as any).delete = origRestDelete;
-                delete ((RestAPI as any).delete as any).__nightcordSaveGroupsPatched;
+                delete ((RestAPI as any).delete as any).__zenkordSaveGroupsPatched;
             };
         }
     }
 
     // 2. Intercept MessageActions.fetchMessages & sendMessage with waitFor for lazy-loaded webpack chunks
     const patchMessageActions = (MessageActions: any) => {
-        if (!MessageActions || (MessageActions as any).__nightcordSaveGroupsPatched) return;
-        (MessageActions as any).__nightcordSaveGroupsPatched = true;
+        if (!MessageActions || (MessageActions as any).__zenkordSaveGroupsPatched) return;
+        (MessageActions as any).__zenkordSaveGroupsPatched = true;
 
         if (typeof MessageActions.fetchMessages === "function") {
             const origFetch = MessageActions.fetchMessages;
@@ -1481,7 +1482,7 @@ function patchNetworkLayer() {
             };
             unpatchFetchMessages = () => {
                 MessageActions.fetchMessages = origFetch;
-                delete (MessageActions as any).__nightcordSaveGroupsPatched;
+                delete (MessageActions as any).__zenkordSaveGroupsPatched;
             };
         }
 
@@ -1496,7 +1497,7 @@ function patchNetworkLayer() {
             };
             unpatchSendMessage = () => {
                 MessageActions.sendMessage = origSend;
-                delete (MessageActions as any).__nightcordSaveGroupsPatched;
+                delete (MessageActions as any).__zenkordSaveGroupsPatched;
             };
         }
     };
@@ -1511,8 +1512,8 @@ function patchNetworkLayer() {
 
     // 3. Intercept HTTP.get, HTTP.del, HTTP.delete with waitFor
     const patchHTTP = (HTTP: any) => {
-        if (!HTTP || (HTTP as any).__nightcordSaveGroupsPatched) return;
-        (HTTP as any).__nightcordSaveGroupsPatched = true;
+        if (!HTTP || (HTTP as any).__zenkordSaveGroupsPatched) return;
+        (HTTP as any).__zenkordSaveGroupsPatched = true;
 
         if (typeof HTTP.get === "function") {
             const origGet = HTTP.get;
@@ -1558,7 +1559,7 @@ function patchNetworkLayer() {
             };
             unpatchHTTPGet = () => {
                 HTTP.get = origGet;
-                delete (HTTP as any).__nightcordSaveGroupsPatched;
+                delete (HTTP as any).__zenkordSaveGroupsPatched;
             };
         }
 

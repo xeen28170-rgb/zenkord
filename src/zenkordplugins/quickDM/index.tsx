@@ -18,7 +18,7 @@ import {
     UserStore
 } from "@webpack/common";
 
-import { t } from "../autoTranslateNightcord";
+import { t } from "../autoTranslateZenkord";
 
 const mountedRoots = new Map<HTMLElement, ReturnType<typeof createRoot>>();
 let observer: MutationObserver | null = null;
@@ -252,7 +252,7 @@ export default definePlugin({
     description: "Adds a quick DM button to user profile popouts to open direct messages instantly.",
     authors: [
         {
-            name: "Nightcord",
+            name: "Zenkord",
             id: 1539701501679894678n
         }
     ],

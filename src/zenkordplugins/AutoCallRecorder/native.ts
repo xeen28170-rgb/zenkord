@@ -1,14 +1,16 @@
 /*
- * Nightcord, a Discord client mod
- * Copyright (c) 2026 contributors
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { app, dialog, IpcMainInvokeEvent } from "electron";
 import { createWriteStream, existsSync, WriteStream } from "node:fs";
 import { copyFile, mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import * as path from "node:path";
+
+import { app, dialog, IpcMainInvokeEvent } from "electron";
 import fixWebmDuration from "fix-webm-duration";
+
 import { patchWebmSeekable } from "./webmFixer";
 
 // Polyfill FileReader side-effect for Node.js main process environment
@@ -66,7 +68,7 @@ export async function initStreamRecording(_event: IpcMainInvokeEvent, filename: 
             try { activeStream.destroy(); } catch { }
             activeStream = null;
         }
-        const tempDir = path.join(app.getPath("temp"), "nightcord-call-recordings");
+        const tempDir = path.join(app.getPath("temp"), "zenkord-call-recordings");
         await mkdir(tempDir, { recursive: true });
         activeTempPath = path.join(tempDir, filename);
         activeStream = createWriteStream(activeTempPath, { flags: "w" });
@@ -219,7 +221,7 @@ export async function promptSaveRecording(_event: IpcMainInvokeEvent, buffer: Ui
         });
 
         if (res.canceled || !res.filePath) return false;
-        
+
         const buf = Buffer.from(buffer.buffer, buffer.byteOffset, buffer.byteLength);
         await writeFile(res.filePath, buf);
         return true;

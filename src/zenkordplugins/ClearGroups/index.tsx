@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -7,7 +7,8 @@
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import definePlugin from "@utils/types";
 import { Alerts, ChannelStore, Menu, RestAPI, showToast, Toasts } from "@webpack/common";
-import { t } from "../autoTranslateNightcord";
+
+import { t } from "../autoTranslateZenkord";
 
 async function closeChannelReliably(channelId: string, maxRetries = 3): Promise<boolean> {
     for (let attempt = 0; attempt < maxRetries; attempt++) {
@@ -31,7 +32,7 @@ async function closeChannelReliably(channelId: string, maxRetries = 3): Promise<
 async function clearAllGroups() {
     const channels = Object.values(ChannelStore.getMutablePrivateChannels()).filter((c: any) => c.type === 3);
     if (channels.length === 0) {
-        showToast(t("No groups to leave"), Toasts.Type.INFO);
+        showToast(t("No groups to leave"), Toasts.Type.MESSAGE);
         return;
     }
 
@@ -45,7 +46,7 @@ async function clearAllGroups() {
             </div>
         ),
         onConfirm: async () => {
-            showToast(`Leaving ${channels.length} groups...`, Toasts.Type.INFO);
+            showToast(`Leaving ${channels.length} groups...`, Toasts.Type.MESSAGE);
             let leftCount = 0;
             for (const ch of channels) {
                 const success = await closeChannelReliably(ch.id);

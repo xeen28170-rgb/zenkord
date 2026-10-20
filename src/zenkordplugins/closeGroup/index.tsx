@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -8,9 +8,10 @@ import { findGroupChildrenByChildId, NavContextMenuPatchCallback } from "@api/Co
 import { showNotification } from "@api/Notifications";
 import { definePluginSettings } from "@api/Settings";
 import definePlugin, { OptionType } from "@utils/types";
+import { Channel } from "@vencord/discord-types";
 import { ChannelStore, Menu, RestAPI, showToast, Toasts, UserStore } from "@webpack/common";
-import { Channel } from "discord-types/general";
-import { t } from "../autoTranslateNightcord";
+
+import { t } from "../autoTranslateZenkord";
 
 const settings = definePluginSettings({
     showNotifications: {

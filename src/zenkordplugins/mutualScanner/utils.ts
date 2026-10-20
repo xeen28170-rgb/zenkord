@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -7,7 +7,7 @@
 import { fetchUserProfile } from "@utils/discord";
 import { sleep } from "@utils/misc";
 import type { User } from "@vencord/discord-types";
-import { GuildMemberStore, GuildStore, IconUtils, RelationshipStore, UserProfileStore, UserStore, RestAPI } from "@webpack/common";
+import { GuildMemberStore, GuildStore, IconUtils, RelationshipStore, RestAPI,UserProfileStore, UserStore } from "@webpack/common";
 
 import { getHydratedGuildMemberIds, type GuildHydrationSnapshot, hydrateGuildMemberCache } from "./memberHydrator";
 import type {

@@ -1,12 +1,13 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { Toasts } from "@webpack/common";
-import { t } from "../autoTranslateNightcord";
 import fixWebmDuration from "fix-webm-duration";
+
+import { t } from "../autoTranslateZenkord";
 import { patchWebmSeekable } from "./webmFixer";
 
 export interface RecordingOptions {
@@ -25,7 +26,7 @@ export interface RecordingOptions {
 let activeOpts: RecordingOptions | null = null;
 
 let isRecording = false;
-let isStopping = false;  // guard against concurrent stopRecording calls
+let isStopping = false; // guard against concurrent stopRecording calls
 let mediaRecorder: MediaRecorder | null = null;
 let recordCtx: AudioContext | null = null;
 let recordDest: MediaStreamAudioDestinationNode | null = null;

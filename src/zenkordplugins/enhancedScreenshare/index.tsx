@@ -1,5 +1,5 @@
-/*
- * Nightcord, a Discord client mod
+﻿/*
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -8,7 +8,7 @@ import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import definePlugin, { PluginNative } from "@utils/types";
 import { FluxDispatcher, MediaEngineStore, Menu, React, RunningGameStore } from "@webpack/common";
 
-import { t } from "../autoTranslateNightcord";
+import { t } from "../autoTranslateZenkord";
 
 const Native = (VencordNative?.pluginHelpers as any)?.EnhancedScreenshare as
     | PluginNative<typeof import("./native")>
@@ -227,7 +227,7 @@ export function applyStreamAudio(pids?: number[]) {
     }
 }
 
-export const streamAudioContextMenuPatch: NavContextMenuPatchCallback = (children) => {
+export const streamAudioContextMenuPatch: NavContextMenuPatchCallback = children => {
     // Trigger fresh async fetch on menu open so next ticks or subsequent opens have latest apps
     fetchAudioApps().catch(() => { });
 

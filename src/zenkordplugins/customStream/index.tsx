@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -11,13 +11,13 @@ import { DataStore } from "@api/index";
 import { definePluginSettings } from "@api/Settings";
 import { UserAreaButton as RawUserAreaButton, UserAreaRenderProps } from "@api/UserArea";
 import ErrorBoundary from "@components/ErrorBoundary";
-import definePlugin, { OptionType } from "@utils/types";
 import { closeModal, ModalCloseButton, ModalContent, ModalFooter, ModalHeader, ModalRoot, ModalSize, openModal } from "@utils/modal";
+import definePlugin, { OptionType } from "@utils/types";
 import { RenderModalProps } from "@vencord/discord-types";
 import { findStoreLazy } from "@webpack";
-import { Alerts, Button, Menu, React, showToast, Text, Toasts, useEffect, useRef, useState } from "@webpack/common";
+import { Alerts, Button, Menu, React, showToast, Toasts, useEffect, useRef, useState } from "@webpack/common";
 
-import { t } from "../autoTranslateNightcord";
+import { t } from "../autoTranslateZenkord";
 
 const UserStore = findStoreLazy("UserStore");
 
@@ -167,7 +167,7 @@ const MAX_FILE_SIZE = 8 * 1024 * 1024;
 const MAX_PROFILES = 5;
 const DEFAULT_PROFILE_ID = "default";
 const DEFAULT_HOTKEY = "Alt+1";
-const IMAGE_PICKER_MODAL_KEY = "nightcord-custom-stream-gallery";
+const IMAGE_PICKER_MODAL_KEY = "zenkord-custom-stream-gallery";
 
 interface Profile {
     id: string;
@@ -958,7 +958,7 @@ function ImagePickerModal({ rootProps }: { rootProps: RenderModalProps; }) {
         e.stopPropagation();
         setIsDragging(false);
 
-        const files = e.dataTransfer.files;
+        const { files } = e.dataTransfer;
         if (files.length > 0) {
             await importFiles(files);
         }
@@ -970,7 +970,7 @@ function ImagePickerModal({ rootProps }: { rootProps: RenderModalProps; }) {
         input.accept = "image/png,image/jpeg,image/webp";
         input.multiple = multiple;
         input.onchange = (e: any) => {
-            const files = e.target.files;
+            const { files } = e.target;
             if (files?.length) importFiles(files);
         };
         input.click();

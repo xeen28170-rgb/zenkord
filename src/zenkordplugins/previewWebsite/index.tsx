@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -11,7 +11,7 @@ import { definePluginSettings } from "@api/Settings";
 import definePlugin, { OptionType } from "@utils/types";
 import { React } from "@webpack/common";
 
-import { t } from "../autoTranslateNightcord";
+import { t } from "../autoTranslateZenkord";
 
 // ── Settings ───────────────────────────────────────────────────────────────────
 
@@ -78,7 +78,7 @@ const BLOCKED_DOMAINS = [
     "media.discordapp.net",
     "localhost",
     "127.0.0.1",
-    "nightcord.st"
+    "zenkord.st"
 ];
 
 function getIframeSrc(rawUrl: string): string {
@@ -355,7 +355,7 @@ function WebsitePreviewAccessory({ message }: { message: any; }) {
 
 // ── Plugin Definition ──────────────────────────────────────────────────────────
 
-const ACCESSORY_ID = "nightcord-website-preview";
+const ACCESSORY_ID = "zenkord-website-preview";
 
 export default definePlugin({
     name: "PreviewWebsite",

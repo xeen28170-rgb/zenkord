@@ -1,13 +1,13 @@
 /*
- * Nightcord, a Discord client mod
- * Copyright (c) 2026 Nightcord Team
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { copyWithToast } from "@utils/discord";
 import { FluxDispatcher, showToast, Toasts, UserStore } from "@webpack/common";
-import { t } from "../autoTranslateNightcord";
-import { getServiceBrand } from "./brandIcons";
+
+import { t } from "../autoTranslateZenkord";
 import { addTotpAccount, getTotpAccounts, TotpAccount } from "./store";
 import { generateTOTP } from "./totp";
 
@@ -19,7 +19,7 @@ let lastLoginUsername = "";
 
 // Initialize last login email from localStorage if available
 try {
-    lastLoginEmail = localStorage.getItem("nightcord_last_login_email") || "";
+    lastLoginEmail = localStorage.getItem("zenkord_last_login_email") || "";
 } catch {}
 
 function setLastLoginIdentifier(identifier: string) {
@@ -29,7 +29,7 @@ function setLastLoginIdentifier(identifier: string) {
         lastLoginEmail = clean;
         lastLoginUsername = clean.split("@")[0];
         try {
-            localStorage.setItem("nightcord_last_login_email", clean);
+            localStorage.setItem("zenkord_last_login_email", clean);
         } catch {}
     } else if (clean.length > 2) {
         lastLoginUsername = clean;
@@ -128,7 +128,7 @@ function fillCodeIntoInput(input: HTMLInputElement, code: string) {
         input.value = code;
     }
 
-    input.dataset.nightcordFilledCode = code;
+    input.dataset.zenkordFilledCode = code;
 
     input.dispatchEvent(new Event("input", { bubbles: true }));
     input.dispatchEvent(new Event("change", { bubbles: true }));
@@ -156,7 +156,7 @@ function fillCodeIntoInput(input: HTMLInputElement, code: string) {
 function isInside2FASetupModal(el: HTMLElement): boolean {
     const modal = el.closest('[data-mana-component="modal"], [class*="modal__"], [class*="container__8a031"], [role="dialog"]');
     if (!modal) return false;
-    const hasSecret = !!modal.querySelector('[class*="secret__"], .secret__07d82, [class*="qrCode_"], img[alt*="qr" i], [class*="qrCodeOverlay_"], .nightcord-2fa-quickadd-btn');
+    const hasSecret = !!modal.querySelector('[class*="secret__"], .secret__07d82, [class*="qrCode_"], img[alt*="qr" i], [class*="qrCodeOverlay_"], .zenkord-2fa-quickadd-btn');
     const modalText = modal.textContent || "";
     const isSetupText = modalText.includes("Enable Authenticator") || modalText.includes("Activer l'application d'authentification") || modalText.includes("2FA Key (Manual entry)");
     return hasSecret || isSetupText;
@@ -175,7 +175,7 @@ function formatAccountDisplayName(account: TotpAccount): string {
         }
     }
 
-    return name.replace(/\(([^@\s\)]+)@[^)]+\)/g, "($1)").replace(/([^\s@]+)@[^\s)]+/g, "$1");
+    return name.replace(/\(([^@\s)]+)@[^)]+\)/g, "($1)").replace(/([^\s@]+)@[^\s)]+/g, "$1");
 }
 
 function injectAutofillBanner(input: HTMLInputElement, accounts: TotpAccount[]) {
@@ -194,14 +194,14 @@ function injectAutofillBanner(input: HTMLInputElement, accounts: TotpAccount[]) 
 
     // Check if UI card is already injected
     const wrapper = input.closest('[class*="inputWrapper_"], [class*="inputWrapper"], [class*="inputDefault_"]') || input.parentElement;
-    if (wrapper?.nextElementSibling?.classList.contains("nightcord-2fa-autofill-card")) return;
-    if (input.parentElement?.querySelector(".nightcord-2fa-autofill-card")) return;
+    if (wrapper?.nextElementSibling?.classList.contains("zenkord-2fa-autofill-card")) return;
+    if (input.parentElement?.querySelector(".zenkord-2fa-autofill-card")) return;
 
     const card = document.createElement("div");
-    card.className = "nightcord-2fa-autofill-card";
+    card.className = "zenkord-2fa-autofill-card";
     card.title = t("Click to insert 2FA code & submit");
 
-    card.onclick = async (e) => {
+    card.onclick = async e => {
         if ((e.target as HTMLElement).tagName === "SELECT") return;
         try {
             const res = await generateTOTP(selectedAccount.secret, {
@@ -217,29 +217,29 @@ function injectAutofillBanner(input: HTMLInputElement, accounts: TotpAccount[]) 
         const displayName = formatAccountDisplayName(selectedAccount);
 
         card.innerHTML = `
-            <div class="nightcord-2fa-autofill-left">
-                <div class="nightcord-2fa-autofill-info">
-                    <div class="nightcord-2fa-autofill-title">
-                        <span class="nightcord-2fa-acc-label">${displayName}</span>
+            <div class="zenkord-2fa-autofill-left">
+                <div class="zenkord-2fa-autofill-info">
+                    <div class="zenkord-2fa-autofill-title">
+                        <span class="zenkord-2fa-acc-label">${displayName}</span>
                     </div>
-                    <div class="nightcord-2fa-autofill-code-preview">
-                        <span class="nightcord-2fa-live-otp">------</span>
-                        <span class="nightcord-2fa-live-timer">30s</span>
+                    <div class="zenkord-2fa-autofill-code-preview">
+                        <span class="zenkord-2fa-live-otp">------</span>
+                        <span class="zenkord-2fa-live-timer">30s</span>
                     </div>
                 </div>
             </div>
-            <div class="nightcord-2fa-autofill-right">
+            <div class="zenkord-2fa-autofill-right">
                 ${sorted.length > 1 ? `
-                    <select class="nightcord-2fa-acc-select" title="${t("Select Account")}">
+                    <select class="zenkord-2fa-acc-select" title="${t("Select Account")}">
                         ${sorted.map(a => `<option value="${a.id}" ${a.id === selectedAccount.id ? "selected" : ""}>${formatAccountDisplayName(a)}</option>`).join("")}
                     </select>
                 ` : ""}
             </div>
         `;
 
-        const otpSpan = card.querySelector<HTMLElement>(".nightcord-2fa-live-otp");
-        const timerSpan = card.querySelector<HTMLElement>(".nightcord-2fa-live-timer");
-        const selectEl = card.querySelector<HTMLSelectElement>(".nightcord-2fa-acc-select");
+        const otpSpan = card.querySelector<HTMLElement>(".zenkord-2fa-live-otp");
+        const timerSpan = card.querySelector<HTMLElement>(".zenkord-2fa-live-timer");
+        const selectEl = card.querySelector<HTMLSelectElement>(".zenkord-2fa-acc-select");
 
         async function updateCode() {
             try {
@@ -260,7 +260,7 @@ function injectAutofillBanner(input: HTMLInputElement, accounts: TotpAccount[]) 
         activeCardTimers.add(timer);
 
         if (selectEl) {
-            selectEl.onchange = (e) => {
+            selectEl.onchange = e => {
                 const newId = (e.target as HTMLSelectElement).value;
                 const found = sorted.find(a => a.id === newId);
                 if (found) {
@@ -287,7 +287,7 @@ function scanForMfaCodeInputs() {
     // Clean up any improperly placed cards in setup modals
     document.querySelectorAll('[data-mana-component="modal"], [class*="modal__"], [class*="container__8a031"], [role="dialog"]').forEach(modal => {
         if (isInside2FASetupModal(modal as HTMLElement)) {
-            modal.querySelectorAll(".nightcord-2fa-autofill-card").forEach(c => c.remove());
+            modal.querySelectorAll(".zenkord-2fa-autofill-card").forEach(c => c.remove());
         }
     });
 
@@ -319,10 +319,10 @@ function scanForMfaCodeInputs() {
             '[data-mana-component="modal"], [class*="modal__"], [class*="container__8a031"], [role="dialog"]'
         ) || secretEl.parentElement?.parentElement;
 
-        if (!modal || secretEl.parentElement?.querySelector(".nightcord-2fa-quickadd-btn")) continue;
+        if (!modal || secretEl.parentElement?.querySelector(".zenkord-2fa-quickadd-btn")) continue;
 
         const btn = document.createElement("button");
-        btn.className = "nightcord-2fa-quickadd-btn";
+        btn.className = "zenkord-2fa-quickadd-btn";
         btn.type = "button";
         btn.innerText = t("Add to Zenkord 2FA");
         btn.style.cssText = `
@@ -346,7 +346,7 @@ function scanForMfaCodeInputs() {
             transition: background-color 0.17s ease;
         `;
 
-        btn.onclick = (e) => {
+        btn.onclick = e => {
             e.preventDefault();
             e.stopPropagation();
             const rawSecret = secretEl.textContent || "";
@@ -449,5 +449,5 @@ export function stopMfaModalObserver() {
     mfaObserverPending = false;
     activeCardTimers.forEach(t => clearInterval(t));
     activeCardTimers.clear();
-    document.querySelectorAll(".nightcord-2fa-autofill-card, .nightcord-2fa-quickadd-btn").forEach(el => el.remove());
+    document.querySelectorAll(".zenkord-2fa-autofill-card, .zenkord-2fa-quickadd-btn").forEach(el => el.remove());
 }

@@ -1,17 +1,18 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { ContextMenuApi, FluxDispatcher, Menu, React, Tooltip } from "@webpack/common";
 import { t } from "@api/i18n";
 import { plugins, stopPlugin } from "@api/PluginManager";
-import { openPluginModal } from "@components/settings/tabs/plugins/PluginModal";
 import { Settings } from "@api/Settings";
-import { Native, setBrowserOpen, settings } from "../index";
-import { browserBase64 } from "../icon";
+import { openPluginModal } from "@components/settings/tabs/plugins/PluginModal";
+import { ContextMenuApi, FluxDispatcher, Menu, React, Tooltip } from "@webpack/common";
 import { setOverlayActive } from "@zenkordplugins/_utils/fullscreenOverlayHelper";
+
+import { browserBase64 } from "../icon";
+import { Native, setBrowserOpen, settings } from "../index";
 
 type ExtensionInfo = { id: string; name: string; version: string; description: string; iconUrl: string; dir: string; };
 
@@ -71,9 +72,9 @@ async function renderExtPanel() {
     header.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:16px 16px 12px;border-bottom:1px solid #1e1f22;flex-shrink:0;";
     const title = document.createElement("div");
     title.style.cssText = "display:flex;align-items:center;gap:8px;color:#dbdee1;font-size:15px;font-weight:600;";
-    title.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h-2a2 2 0 0 0-2 2 2 2 0 0 1-4 0 2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2 2 2 0 0 1 0 4 2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2 2 2 0 0 1 4 0 2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2 2 2 0 0 1 0-4 2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/></svg><span>Extensions</span>`;
+    title.innerHTML = "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 4h-2a2 2 0 0 0-2 2 2 2 0 0 1-4 0 2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2 2 2 0 0 1 0 4 2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2 2 2 0 0 1 4 0 2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2 2 2 0 0 1 0-4 2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z\"/></svg><span>Extensions</span>";
     const closeBtn3 = document.createElement("button");
-    closeBtn3.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+    closeBtn3.innerHTML = "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>";
     closeBtn3.style.cssText = "background:transparent;border:none;color:#80848e;cursor:pointer;padding:4px;display:flex;align-items:center;border-radius:4px;";
     closeBtn3.onmouseover = () => closeBtn3.style.color = "#dbdee1";
     closeBtn3.onmouseout = () => closeBtn3.style.color = "#80848e";
@@ -85,7 +86,7 @@ async function renderExtPanel() {
     // Info banner
     const info = document.createElement("div");
     info.style.cssText = "padding:10px 16px;background:#23272a;font-size:11px;color:#80848e;line-height:1.5;flex-shrink:0;border-bottom:1px solid #1e1f22;";
-    info.innerHTML = `<strong style="color:#b5bac1">How to install</strong><br>Drop a <code style="background:#111;padding:1px 4px;border-radius:3px">.crx</code> file or select an <strong>unpacked extension folder</strong> (containing manifest.json). Extensions persist across Discord restarts.`;
+    info.innerHTML = "<strong style=\"color:#b5bac1\">How to install</strong><br>Drop a <code style=\"background:#111;padding:1px 4px;border-radius:3px\">.crx</code> file or select an <strong>unpacked extension folder</strong> (containing manifest.json). Extensions persist across Discord restarts.";
     extPanelEl.appendChild(info);
 
     // Actions
@@ -93,7 +94,7 @@ async function renderExtPanel() {
     actionsBar.style.cssText = "display:flex;gap:8px;padding:12px 16px;flex-shrink:0;border-bottom:1px solid #1e1f22;";
 
     const installCrxBtn = document.createElement("button");
-    installCrxBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 12v9.5"/></svg><span>Install .crx</span>`;
+    installCrxBtn.innerHTML = "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m7.5 4.27 9 5.15\"/><path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5\"/><path d=\"M12 12v9.5\"/></svg><span>Install .crx</span>";
     installCrxBtn.style.cssText = "flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;background:#404249;border:none;border-radius:6px;color:#dbdee1;font-size:12px;font-weight:500;cursor:pointer;transition:background 0.1s;";
     installCrxBtn.onmouseover = () => installCrxBtn.style.background = "#4e505a";
     installCrxBtn.onmouseout = () => installCrxBtn.style.background = "#404249";
@@ -105,7 +106,7 @@ async function renderExtPanel() {
             if (!file) return;
             const filePath = (file as any).path;
             if (!filePath) { showExtNotif("File path not accessible", "#da373c"); return; }
-            installCrxBtn.innerHTML = `<span>Installing...</span>`;
+            installCrxBtn.innerHTML = "<span>Installing...</span>";
             installCrxBtn.disabled = true;
             try {
                 const ext = await Native.installExtension(filePath);
@@ -113,7 +114,7 @@ async function renderExtPanel() {
                 renderExtPanel();
             } catch (e: any) {
                 showExtNotif(`${e?.message || "Install failed"}`, "#da373c");
-                installCrxBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 12v9.5"/></svg><span>Install .crx</span>`;
+                installCrxBtn.innerHTML = "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m7.5 4.27 9 5.15\"/><path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5\"/><path d=\"M12 12v9.5\"/></svg><span>Install .crx</span>";
                 installCrxBtn.disabled = false;
             }
         };
@@ -123,14 +124,14 @@ async function renderExtPanel() {
     };
 
     const installFolderBtn = document.createElement("button");
-    installFolderBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z"/></svg><span>Unpacked Folder</span>`;
+    installFolderBtn.innerHTML = "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z\"/></svg><span>Unpacked Folder</span>";
     installFolderBtn.style.cssText = "flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;background:#404249;border:none;border-radius:6px;color:#dbdee1;font-size:12px;font-weight:500;cursor:pointer;transition:background 0.1s;";
     installFolderBtn.onmouseover = () => installFolderBtn.style.background = "#4e505a";
     installFolderBtn.onmouseout = () => installFolderBtn.style.background = "#404249";
     installFolderBtn.onclick = () => {
         Native.pickExtensionFolder().then(async (folderPath: string | null) => {
             if (!folderPath) return;
-            installFolderBtn.innerHTML = `<span>Installing...</span>`;
+            installFolderBtn.innerHTML = "<span>Installing...</span>";
             installFolderBtn.disabled = true;
             try {
                 const ext = await Native.installExtension(folderPath);
@@ -139,11 +140,11 @@ async function renderExtPanel() {
             } catch (e: any) {
                 showExtNotif(`${e?.message || "Install failed"}`, "#da373c");
             } finally {
-                installFolderBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z"/></svg><span>Unpacked Folder</span>`;
+                installFolderBtn.innerHTML = "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z\"/></svg><span>Unpacked Folder</span>";
                 installFolderBtn.disabled = false;
             }
         }).catch(() => {
-            installFolderBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z"/></svg><span>Unpacked Folder</span>`;
+            installFolderBtn.innerHTML = "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z\"/></svg><span>Unpacked Folder</span>";
             installFolderBtn.disabled = false;
         });
     };
@@ -183,10 +184,10 @@ async function renderExtPanel() {
                 const img = document.createElement("img");
                 img.src = ext.iconUrl;
                 img.style.cssText = "width:36px;height:36px;object-fit:contain;";
-                img.onerror = () => { img.style.display = "none"; iconEl.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h-2a2 2 0 0 0-2 2 2 2 0 0 1-4 0 2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2 2 2 0 0 1 0 4 2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2 2 2 0 0 1 4 0 2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2 2 2 0 0 1 0-4 2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/></svg>`; };
+                img.onerror = () => { img.style.display = "none"; iconEl.innerHTML = "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 4h-2a2 2 0 0 0-2 2 2 2 0 0 1-4 0 2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2 2 2 0 0 1 0 4 2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2 2 2 0 0 1 4 0 2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2 2 2 0 0 1 0-4 2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z\"/></svg>"; };
                 iconEl.appendChild(img);
             } else {
-                iconEl.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h-2a2 2 0 0 0-2 2 2 2 0 0 1-4 0 2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2 2 2 0 0 1 0 4 2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2 2 2 0 0 1 4 0 2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2 2 2 0 0 1 0-4 2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/></svg>`;
+                iconEl.innerHTML = "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 4h-2a2 2 0 0 0-2 2 2 2 0 0 1-4 0 2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2 2 2 0 0 1 0 4 2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2 2 2 0 0 1 4 0 2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2 2 2 0 0 1 0-4 2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z\"/></svg>";
             }
 
             // Info
@@ -204,7 +205,7 @@ async function renderExtPanel() {
             // Remove
             const removeBtn = document.createElement("button");
             removeBtn.title = "Uninstall";
-            removeBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`;
+            removeBtn.innerHTML = "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><polyline points=\"3 6 5 6 21 6\"/><path d=\"m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6\"/><path d=\"M10 11v6\"/><path d=\"M14 11v6\"/></svg>";
             removeBtn.style.cssText = "background:transparent;border:none;color:#80848e;cursor:pointer;padding:4px;border-radius:4px;display:flex;align-items:center;flex-shrink:0;";
             removeBtn.onmouseover = () => { removeBtn.style.color = "#da373c"; removeBtn.style.background = "rgba(218,55,60,0.1)"; };
             removeBtn.onmouseout = () => { removeBtn.style.color = "#80848e"; removeBtn.style.background = "transparent"; };
@@ -226,7 +227,7 @@ async function renderExtPanel() {
     const footer = document.createElement("div");
     footer.style.cssText = "padding:10px 16px;border-top:1px solid #1e1f22;flex-shrink:0;";
     const openDirBtn = document.createElement("button");
-    openDirBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z"/></svg><span>Open Extensions Folder</span>`;
+    openDirBtn.innerHTML = "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z\"/></svg><span>Open Extensions Folder</span>";
     openDirBtn.style.cssText = "width:100%;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px;background:transparent;border:1px solid #404249;border-radius:6px;color:#80848e;font-size:12px;cursor:pointer;transition:all 0.1s;";
     openDirBtn.onmouseover = () => { openDirBtn.style.borderColor = "#5865f2"; openDirBtn.style.color = "#5865f2"; };
     openDirBtn.onmouseout = () => { openDirBtn.style.borderColor = "#404249"; openDirBtn.style.color = "#80848e"; };
@@ -239,8 +240,8 @@ async function renderExtPanel() {
 
 type Tab = { id: string; url: string; title: string; };
 
-const TABS_STORAGE_KEY = "nightcord_privatebrowser_tabs";
-const ACTIVE_TAB_STORAGE_KEY = "nightcord_privatebrowser_active_tab";
+const TABS_STORAGE_KEY = "zenkord_privatebrowser_tabs";
+const ACTIVE_TAB_STORAGE_KEY = "zenkord_privatebrowser_active_tab";
 
 let tabs: Tab[] = [];
 let activeTabId = "";
@@ -389,7 +390,7 @@ function switchWebviewTab(tabId: string) {
 export function BrowserButton() {
     const [hovered, setHovered] = React.useState(false);
     const [isOpen, setIsOpen] = React.useState(false);
-    
+
     React.useEffect(() => {
         ensureTabsInitialized();
         if (!isSetup) {
@@ -448,7 +449,7 @@ export function BrowserButton() {
         const handleToggle = (e: any) => {
             setIsOpen(e.isOpen);
             const container = getOrCreateBrowserContainer();
-            
+
             if (e.isOpen) {
                 container.style.display = "flex";
                 setOverlayActive("browser", true);
@@ -458,7 +459,7 @@ export function BrowserButton() {
                 setOverlayActive("browser", false);
             }
         };
-        
+
         FluxDispatcher.subscribe("BROWSER_TOGGLE", handleToggle);
         return () => {
             FluxDispatcher.unsubscribe("BROWSER_TOGGLE", handleToggle);
@@ -542,17 +543,17 @@ export function BrowserButton() {
                 style={{ position: "relative", display: "flex", justifyContent: "center" }}
             >
                 <div className="wrapper__58105 overlay__58105" aria-hidden="true">
-                    <span className={`item__58105 ${isOpen ? 'visible__58105 selected__58105' : hovered ? 'visible__58105 hovered__58105' : ''}`}></span>
+                    <span className={`item__58105 ${isOpen ? "visible__58105 selected__58105" : hovered ? "visible__58105 hovered__58105" : ""}`}></span>
                 </div>
                 <Tooltip text={<strong>Private Browser</strong>} position="right" hideOnClick={false}>
                     {(tooltipProps: any) => (
-                        <div 
+                        <div
                             {...tooltipProps}
                             onClick={handlePress}
                             onMouseDown={stopPropagation}
                             onMouseUp={stopPropagation}
                             onContextMenu={handleContextMenu}
-                            onMouseEnter={(e: any) => { setHovered(true); tooltipProps?.onMouseEnter?.(e); }} 
+                            onMouseEnter={(e: any) => { setHovered(true); tooltipProps?.onMouseEnter?.(e); }}
                             onMouseLeave={(e: any) => { setHovered(false); tooltipProps?.onMouseLeave?.(e); }}
                             style={{
                                 width: 48,
@@ -587,16 +588,16 @@ export function BrowserButton() {
 function renderTabs() {
     const tabsContainer = document.getElementById("browser-tabs-container");
     if (!tabsContainer) return;
-    
+
     tabsContainer.innerHTML = "";
-    
+
     tabs.forEach(tab => {
         const tabEl = document.createElement("div");
         tabEl.style.cssText = `
             display: flex; align-items: center; justify-content: space-between;
             height: 32px; min-width: 120px; max-width: 200px; padding: 0 12px;
-            background-color: ${tab.id === activeTabId ? '#2b2d31' : '#1e1f22'};
-            color: ${tab.id === activeTabId ? '#dbdee1' : '#80848e'};
+            background-color: ${tab.id === activeTabId ? "#2b2d31" : "#1e1f22"};
+            color: ${tab.id === activeTabId ? "#dbdee1" : "#80848e"};
             border-radius: 8px 8px 0 0;
             cursor: pointer;
             font-size: 13px; font-weight: 500;
@@ -604,27 +605,27 @@ function renderTabs() {
             transition: all 0.1s ease;
             -webkit-app-region: no-drag;
         `;
-        
+
         const titleSpan = document.createElement("span");
         titleSpan.textContent = tab.title || "New Tab";
         titleSpan.style.cssText = "white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1;";
-        
+
         const closeBtn = document.createElement("div");
-        closeBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>`;
+        closeBtn.innerHTML = "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M18 6L6 18M6 6l12 12\"/></svg>";
         closeBtn.style.cssText = `
             margin-left: 8px; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
             border-radius: 50%; opacity: 0.6; transition: all 0.1s;
         `;
         closeBtn.onmouseover = () => { closeBtn.style.backgroundColor = "rgba(255,255,255,0.1)"; closeBtn.style.opacity = "1"; };
         closeBtn.onmouseout = () => { closeBtn.style.backgroundColor = "transparent"; closeBtn.style.opacity = "0.6"; };
-        
-        closeBtn.onclick = (e) => {
+
+        closeBtn.onclick = e => {
             e.stopPropagation();
             if (tabs.length === 1) return;
-            
+
             const wv = document.getElementById(`webview-${tab.id}`);
             if (wv) wv.remove();
-            
+
             tabs = tabs.filter(t => t.id !== tab.id);
             if (activeTabId === tab.id) {
                 activeTabId = tabs[tabs.length - 1].id;
@@ -634,7 +635,7 @@ function renderTabs() {
             }
             renderTabs();
         };
-        
+
         tabEl.onclick = () => {
             if (activeTabId === tab.id) return;
             activeTabId = tab.id;
@@ -643,15 +644,15 @@ function renderTabs() {
             switchWebviewTab(tab.id);
             renderTabs();
         };
-        
+
         tabEl.appendChild(titleSpan);
         tabEl.appendChild(closeBtn);
         tabsContainer.appendChild(tabEl);
     });
-    
+
     // Add New Tab button
     const newTabBtn = document.createElement("div");
-    newTabBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>`;
+    newTabBtn.innerHTML = "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M12 5v14M5 12h14\"/></svg>";
     newTabBtn.style.cssText = `
         display: flex; align-items: center; justify-content: center;
         width: 32px; height: 32px; cursor: pointer; color: #b5bac1;
@@ -666,12 +667,12 @@ function renderTabs() {
         activeTabId = newTab.id;
         getWebviewForTab(newTab.id);
         switchWebviewTab(newTab.id);
-        
+
         const urlInput = document.getElementById("browser-url-input") as HTMLInputElement;
         if (urlInput) urlInput.value = newTab.url;
         renderTabs();
     };
-    
+
     tabsContainer.appendChild(newTabBtn);
 
     // Keep the native-side URL allowlist in sync so that did-frame-navigate events
@@ -689,7 +690,6 @@ function renderTabs() {
     // Persist tabs after every mutation (respects the persistTabs setting internally)
     saveTabs();
 }
-
 
 function getOrCreateBrowserContainer(): HTMLDivElement {
     let el = document.getElementById("browser-global-container") as HTMLDivElement | null;
@@ -735,11 +735,11 @@ function getOrCreateBrowserContainer(): HTMLDivElement {
         // Back Button
         const backBtn = document.createElement("button");
         backBtn.title = "Back";
-        backBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`;
+        backBtn.innerHTML = "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m15 18-6-6 6-6\"/></svg>";
         backBtn.style.cssText = btnStyle;
         backBtn.onmouseover = () => { backBtn.style.backgroundColor = "#383a40"; backBtn.style.color = "#dbdee1"; };
         backBtn.onmouseout = () => { backBtn.style.backgroundColor = "transparent"; backBtn.style.color = "#b5bac1"; };
-        backBtn.onclick = (e) => {
+        backBtn.onclick = e => {
             e.preventDefault(); e.stopPropagation();
             Native.navigateFrame("back").catch(() => {});
         };
@@ -747,11 +747,11 @@ function getOrCreateBrowserContainer(): HTMLDivElement {
         // Forward Button
         const forwardBtn = document.createElement("button");
         forwardBtn.title = "Forward";
-        forwardBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
+        forwardBtn.innerHTML = "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg>";
         forwardBtn.style.cssText = btnStyle;
         forwardBtn.onmouseover = () => { forwardBtn.style.backgroundColor = "#383a40"; forwardBtn.style.color = "#dbdee1"; };
         forwardBtn.onmouseout = () => { forwardBtn.style.backgroundColor = "transparent"; forwardBtn.style.color = "#b5bac1"; };
-        forwardBtn.onclick = (e) => {
+        forwardBtn.onclick = e => {
             e.preventDefault(); e.stopPropagation();
             Native.navigateFrame("forward").catch(() => {});
         };
@@ -759,11 +759,11 @@ function getOrCreateBrowserContainer(): HTMLDivElement {
         // Refresh Button
         const refreshBtn = document.createElement("button");
         refreshBtn.title = "Reload";
-        refreshBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>`;
+        refreshBtn.innerHTML = "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/></svg>";
         refreshBtn.style.cssText = btnStyle;
         refreshBtn.onmouseover = () => { refreshBtn.style.backgroundColor = "#383a40"; refreshBtn.style.color = "#dbdee1"; };
         refreshBtn.onmouseout = () => { refreshBtn.style.backgroundColor = "transparent"; refreshBtn.style.color = "#b5bac1"; };
-        refreshBtn.onclick = (e) => {
+        refreshBtn.onclick = e => {
             e.preventDefault(); e.stopPropagation();
             const wv = getWebviewForTab(activeTabId);
             if (wv) {
@@ -777,7 +777,7 @@ function getOrCreateBrowserContainer(): HTMLDivElement {
         // Home Button
         const homeBtn = document.createElement("button");
         homeBtn.title = "Home";
-        homeBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`;
+        homeBtn.innerHTML = "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><polyline points=\"9 22 9 12 15 12 15 22\"/></svg>";
         homeBtn.style.cssText = btnStyle;
         homeBtn.onmouseover = () => { homeBtn.style.backgroundColor = "#383a40"; homeBtn.style.color = "#dbdee1"; };
         homeBtn.onmouseout = () => { homeBtn.style.backgroundColor = "transparent"; homeBtn.style.color = "#b5bac1"; };
@@ -799,11 +799,11 @@ function getOrCreateBrowserContainer(): HTMLDivElement {
         // Extensions Button
         const extBtn = document.createElement("button");
         extBtn.title = "Extensions";
-        extBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h-2a2 2 0 0 0-2 2 2 2 0 0 1-4 0 2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2 2 2 0 0 1 0 4 2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2 2 2 0 0 1 4 0 2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2 2 2 0 0 1 0-4 2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/></svg>`;
+        extBtn.innerHTML = "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 4h-2a2 2 0 0 0-2 2 2 2 0 0 1-4 0 2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2 2 2 0 0 1 0 4 2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2 2 2 0 0 1 4 0 2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2 2 2 0 0 1 0-4 2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z\"/></svg>";
         extBtn.style.cssText = btnStyle;
         extBtn.onmouseover = () => { extBtn.style.backgroundColor = "#383a40"; extBtn.style.color = "#dbdee1"; };
         extBtn.onmouseout = () => { extBtn.style.backgroundColor = "transparent"; extBtn.style.color = "#b5bac1"; };
-        extBtn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); toggleExtPanel(); };
+        extBtn.onclick = e => { e.preventDefault(); e.stopPropagation(); toggleExtPanel(); };
 
         // Window Control Buttons
         const controlsContainer = document.createElement("div");
@@ -811,19 +811,19 @@ function getOrCreateBrowserContainer(): HTMLDivElement {
 
         const minBtn = document.createElement("button");
         minBtn.title = "Minimize";
-        minBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>`;
+        minBtn.innerHTML = "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/></svg>";
         minBtn.style.cssText = btnStyle;
         minBtn.onmouseover = () => { minBtn.style.backgroundColor = "#383a40"; minBtn.style.color = "#dbdee1"; };
         minBtn.onmouseout = () => { minBtn.style.backgroundColor = "transparent"; minBtn.style.color = "#b5bac1"; };
-        minBtn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); setBrowserOpen(false); };
+        minBtn.onclick = e => { e.preventDefault(); e.stopPropagation(); setBrowserOpen(false); };
 
         const openExtBrowserBtn = document.createElement("button");
         openExtBrowserBtn.title = "Open in external browser";
-        openExtBrowserBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;
+        openExtBrowserBtn.innerHTML = "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/><polyline points=\"15 3 21 3 21 9\"/><line x1=\"10\" y1=\"14\" x2=\"21\" y2=\"3\"/></svg>";
         openExtBrowserBtn.style.cssText = btnStyle;
         openExtBrowserBtn.onmouseover = () => { openExtBrowserBtn.style.backgroundColor = "#383a40"; openExtBrowserBtn.style.color = "#dbdee1"; };
         openExtBrowserBtn.onmouseout = () => { openExtBrowserBtn.style.backgroundColor = "transparent"; openExtBrowserBtn.style.color = "#b5bac1"; };
-        openExtBrowserBtn.onclick = (e) => {
+        openExtBrowserBtn.onclick = e => {
             e.preventDefault(); e.stopPropagation();
             const currentTab = tabs.find(t => t.id === activeTabId);
             const targetUrl = currentTab?.url || getHomeUrl();
@@ -836,11 +836,11 @@ function getOrCreateBrowserContainer(): HTMLDivElement {
 
         const closeBtn = document.createElement("button");
         closeBtn.title = "Close";
-        closeBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+        closeBtn.innerHTML = "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>";
         closeBtn.style.cssText = btnStyle;
         closeBtn.onmouseover = () => { closeBtn.style.backgroundColor = "#da373c"; closeBtn.style.color = "#ffffff"; };
         closeBtn.onmouseout = () => { closeBtn.style.backgroundColor = "transparent"; closeBtn.style.color = "#b5bac1"; };
-        closeBtn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); setBrowserOpen(false); };
+        closeBtn.onclick = e => { e.preventDefault(); e.stopPropagation(); setBrowserOpen(false); };
 
         controlsContainer.appendChild(minBtn);
         controlsContainer.appendChild(openExtBrowserBtn);
@@ -887,7 +887,7 @@ function getOrCreateBrowserContainer(): HTMLDivElement {
         renderTabs();
 
         // Event listeners
-        homeBtn.addEventListener("click", (e) => {
+        homeBtn.addEventListener("click", e => {
             e.preventDefault();
             e.stopPropagation();
             const wv = getWebviewForTab(activeTabId);
@@ -902,22 +902,22 @@ function getOrCreateBrowserContainer(): HTMLDivElement {
             }
         });
 
-        urlInput.addEventListener("keydown", (e) => {
+        urlInput.addEventListener("keydown", e => {
             if (e.key === "Enter") {
                 e.preventDefault();
                 e.stopPropagation();
-                
+
                 let val = urlInput.value.trim();
                 if (!val) return;
-                
+
                 if (!val.startsWith("http://") && !val.startsWith("https://")) {
                     if (val.includes(".") && !val.includes(" ")) val = "https://" + val;
                     else val = getSearchUrl(val);
                 }
-                
+
                 const wv = getWebviewForTab(activeTabId);
                 if (wv) wv.src = val;
-                
+
                 const tab = tabs.find(t => t.id === activeTabId);
                 if (tab) {
                     tab.url = val;
@@ -932,7 +932,7 @@ function getOrCreateBrowserContainer(): HTMLDivElement {
                 renderTabs();
             }
         });
-        
+
         // Periodic URL sync
         if (_urlSyncInterval) clearInterval(_urlSyncInterval);
         _urlSyncInterval = setInterval(() => {

@@ -1,6 +1,6 @@
 /*
- * Nightcord TOTP Authenticator Styles (Discord Native Design System)
- * Copyright (c) 2026 Nightcord Team
+ * Zenkord TOTP Authenticator Styles (Discord Native Design System)
+ * Copyright (c) 2026 Zenkord Team
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -34,7 +34,7 @@
 .totp-main-title {
     font-size: 15px;
     font-weight: 700;
-    color: #ffffff !important;
+    color: #fff !important;
     font-family: var(--font-primary, "gg sans", sans-serif);
 }
 
@@ -110,7 +110,7 @@
     justify-content: center;
     font-weight: 800;
     font-size: 15px;
-    color: #ffffff;
+    color: #fff;
     flex-shrink: 0;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
@@ -151,7 +151,7 @@
 }
 
 .totp-code-value {
-    font-family: "Consolas", "SFMono-Regular", "Courier New", monospace;
+    font-family: Consolas, SFMono-Regular, "Courier New", monospace;
     font-size: 20px;
     font-weight: 800;
     letter-spacing: 2px;
@@ -214,7 +214,7 @@
     top: 6px;
     right: 8px;
     background: var(--status-positive, #23a55a);
-    color: #ffffff;
+    color: #fff;
     font-size: 11px;
     font-weight: 700;
     padding: 2px 6px;
@@ -399,7 +399,7 @@
 
 .totp-cloud-tab--active {
     background: var(--background-secondary, #2b2d31);
-    color: #ffffff !important;
+    color: #fff !important;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
 }
 
@@ -457,7 +457,7 @@
 
 /* ─── 2FA Login Auto-Fill Suggestion Card ────────────────────────────────────── */
 
-.nightcord-2fa-autofill-card {
+.zenkord-2fa-autofill-card {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -474,43 +474,44 @@
     cursor: pointer;
     user-select: none;
     transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
-    animation: nightcordFadeIn 0.2s ease-out;
+    animation: zenkord-fade-in 0.2s ease-out;
 }
 
-.nightcord-2fa-autofill-card:hover {
+.zenkord-2fa-autofill-card:hover {
     background: var(--background-secondary-alt, #313338);
     border-color: var(--brand-500, #5865f2);
 }
 
-.nightcord-2fa-autofill-card:active {
+.zenkord-2fa-autofill-card:active {
     transform: scale(0.99);
 }
 
-@keyframes nightcordFadeIn {
+@keyframes zenkord-fade-in {
     from {
         opacity: 0;
         transform: translateY(-4px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
     }
 }
 
-.nightcord-2fa-autofill-left {
+.zenkord-2fa-autofill-left {
     display: flex;
     align-items: center;
     min-width: 0;
     flex: 1;
 }
 
-.nightcord-2fa-autofill-info {
+.zenkord-2fa-autofill-info {
     display: flex;
     flex-direction: column;
     min-width: 0;
 }
 
-.nightcord-2fa-autofill-title {
+.zenkord-2fa-autofill-title {
     display: flex;
     align-items: center;
     font-size: 13px;
@@ -521,14 +522,14 @@
     text-overflow: ellipsis;
 }
 
-.nightcord-2fa-autofill-code-preview {
+.zenkord-2fa-autofill-code-preview {
     display: flex;
     align-items: center;
     gap: 8px;
     margin-top: 2px;
 }
 
-.nightcord-2fa-live-otp {
+.zenkord-2fa-live-otp {
     font-family: var(--font-code, Consolas, monospace);
     font-size: 14px;
     font-weight: 700;
@@ -536,20 +537,20 @@
     letter-spacing: 1px;
 }
 
-.nightcord-2fa-live-timer {
+.zenkord-2fa-live-timer {
     font-size: 11px;
     font-weight: 600;
     color: var(--text-muted, #949ba4);
 }
 
-.nightcord-2fa-autofill-right {
+.zenkord-2fa-autofill-right {
     display: flex;
     align-items: center;
     gap: 8px;
     flex-shrink: 0;
 }
 
-.nightcord-2fa-acc-select {
+.zenkord-2fa-acc-select {
     padding: 4px 8px;
     font-size: 12px;
     font-weight: 600;

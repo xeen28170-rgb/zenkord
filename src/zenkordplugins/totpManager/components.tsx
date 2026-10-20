@@ -1,6 +1,6 @@
 /*
- * Nightcord, a Discord client mod
- * Copyright (c) 2026 Nightcord Team
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -17,16 +17,11 @@ import {
     Toasts,
     useEffect,
     useRef,
-    useState,
-    UserStore
-} from "@webpack/common";
-import { t } from "../autoTranslateNightcord";
+    UserStore,
+    useState } from "@webpack/common";
+
+import { t } from "../autoTranslateZenkord";
 import { getServiceBrand } from "./brandIcons";
-import {
-    getVaultMetadata,
-    VaultMetadata
-} from "./cloudSync";
-import { openCloudSyncModal } from "./CloudSyncModal";
 import {
     addTotpAccount,
     deleteTotpAccount,
@@ -61,14 +56,6 @@ function ShieldKeyIcon({ size = 20 }: { size?: number }) {
                 strokeWidth="2"
                 strokeLinecap="round"
             />
-        </svg>
-    );
-}
-
-function CloudIcon() {
-    return (
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: 6 }}>
-            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
         </svg>
     );
 }
@@ -144,7 +131,7 @@ function formatAccountDisplayName(account: TotpAccount): string {
         }
     }
 
-    return name.replace(/\(([^@\s\)]+)@[^)]+\)/g, "($1)").replace(/([^\s@]+)@[^\s)]+/g, "$1");
+    return name.replace(/\(([^@\s)]+)@[^)]+\)/g, "($1)").replace(/([^\s@]+)@[^\s)]+/g, "$1");
 }
 
 function TotpAccountCard({ account, onEdit, onDelete }: TotpCardProps) {
@@ -329,8 +316,6 @@ export function AddEditAccountModal({ account, onClose, onSaved }: AddEditModalP
             return;
         }
 
-        const isNew = !account;
-
         if (account) {
             await updateTotpAccount(account.id, {
                 name: name.trim(),
@@ -355,17 +340,6 @@ export function AddEditAccountModal({ account, onClose, onSaved }: AddEditModalP
 
         onSaved();
         onClose();
-
-        // If new account added, prompt for cloud sync
-        if (isNew) {
-            getVaultMetadata().then(meta => {
-                if (!meta.hasCloudBackup) {
-                    setTimeout(() => {
-                        openCloudSyncModal("sync");
-                    }, 500);
-                }
-            });
-        }
     };
 
     return (
@@ -481,16 +455,13 @@ export function TotpSettingsPanel() {
     const [accounts, setAccounts] = useState<TotpAccount[]>(getCachedTotpAccounts());
     const [search, setSearch] = useState("");
     const [editingAccount, setEditingAccount] = useState<TotpAccount | null | "new">(null);
-    const [vaultMeta, setVaultMeta] = useState<VaultMetadata | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         getTotpAccounts().then(setAccounts);
-        getVaultMetadata().then(setVaultMeta);
         const unsub = subscribeTotpStore(() => {
             getTotpAccounts().then(setAccounts);
-            getVaultMetadata().then(setVaultMeta);
-        });
+            });
         return unsub;
     }, []);
 
@@ -507,7 +478,7 @@ export function TotpSettingsPanel() {
         const acc = accounts.find(a => a.id === id);
         if (confirm(`${t("Are you sure you want to delete")} "${acc?.name || "account"}"?`)) {
             await deleteTotpAccount(id);
-            showToast(t("Account deleted"), Toasts.Type.INFO);
+            showToast(t("Account deleted"), Toasts.Type.MESSAGE);
         }
     };
 
@@ -518,7 +489,7 @@ export function TotpSettingsPanel() {
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = `nightcord_2fa_backup_${new Date().toISOString().slice(0, 10)}.json`;
+            a.download = `zenkord_2fa_backup_${new Date().toISOString().slice(0, 10)}.json`;
             a.click();
             URL.revokeObjectURL(url);
             showToast(t("2FA Accounts exported successfully!"), Toasts.Type.SUCCESS);
@@ -544,8 +515,6 @@ export function TotpSettingsPanel() {
         if (fileInputRef.current) fileInputRef.current.value = "";
     };
 
-    const isCloudSynced = vaultMeta?.hasCloudBackup;
-
     return (
         <div className="totp-settings-wrap">
             {/* Hidden file input for import */}
@@ -569,31 +538,11 @@ export function TotpSettingsPanel() {
                         </div>
                         <Paragraph size="xs" color="text-muted">
                             {accounts.length} {accounts.length === 1 ? t("account configured") : t("accounts configured")}
-                            {isCloudSynced && (
-                                <span className="totp-cloud-status-pill">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ marginRight: 4, verticalAlign: "middle" }}>
-                                        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
-                                    </svg>
-                                    {t("Cloud Synced")}
-                                </span>
-                            )}
                         </Paragraph>
                     </div>
                 </div>
 
                 <div className="totp-action-bar-right">
-                    <Button
-                        size="small"
-                        variant="secondary"
-                        onClick={() => openCloudSyncModal("sync", () => {
-                            getTotpAccounts().then(setAccounts);
-                            getVaultMetadata().then(setVaultMeta);
-                        })}
-                        title={t("Zero-Knowledge Cloud Backup (AES-256 + ChaCha20)")}
-                    >
-                        <CloudIcon />
-                        {t("Cloud Sync")}
-                    </Button>
                     <Button
                         size="small"
                         variant="secondary"
@@ -666,17 +615,6 @@ export function TotpSettingsPanel() {
                                     >
                                         <PlusIcon />
                                         {t("Add your first account")}
-                                    </Button>
-                                    <Button
-                                        size="medium"
-                                        variant="secondary"
-                                        onClick={() => openCloudSyncModal("restore", () => {
-                                            getTotpAccounts().then(setAccounts);
-                                            getVaultMetadata().then(setVaultMeta);
-                                        })}
-                                    >
-                                        <CloudIcon />
-                                        {t("Restore from Cloud")}
                                     </Button>
                                 </div>
                             </div>

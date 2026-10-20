@@ -241,6 +241,11 @@ async function processMessageFetch(response: FetchMessagesResponse) {
                 const cachedUser = fetchUser((user as any).id || user);
                 if (cachedUser) (message.mentions[j] as any) = cleanupUserObject(cachedUser);
             }
+            // Les mentions sont stockées en ID : une mention non résolue reste un snowflake brut
+            // et fait planter Discord ("Cannot use 'in' operator to search for 'flags' in <id>").
+            message.mentions = message.mentions.filter(m => m != null && typeof m === "object");
+            const ref = (message as any).referenced_message;
+            if (Array.isArray(ref?.mentions)) ref.mentions = ref.mentions.filter((m: unknown) => m != null && typeof m === "object");
 
             const author = fetchUser(message.author.id);
             if (!author) continue;

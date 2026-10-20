@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -34,7 +34,7 @@ import {
     VoiceStateStore
 } from "@webpack/common";
 
-import { t } from "../autoTranslateNightcord";
+import { t } from "../autoTranslateZenkord";
 
 const IS_MAC = typeof navigator !== "undefined" && /Mac|iPod|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
 const cl = (name: string) => `vc-random-voice-${name}`;
@@ -727,8 +727,8 @@ async function joinRandomVoice(targetGuildId?: string, force = false) {
 function RandomVoiceKeybindSettings() {
     const [isListening, setIsListening] = useState(false);
     const store = getStore();
-    const keybind = store.keybind;
-    const keybindEnabled = store.keybindEnabled;
+    const { keybind } = store;
+    const { keybindEnabled } = store;
 
     useEffect(() => {
         isRecordingKeybind = isListening;

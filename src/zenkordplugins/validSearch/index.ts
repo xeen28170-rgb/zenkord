@@ -26,7 +26,7 @@ import {
     UserUtils,
 } from "@webpack/common";
 
-import { t } from "../autoTranslateNightcord";
+import { t } from "../autoTranslateZenkord";
 
 const RelationshipActions = findByPropsLazy("removeFriend", "sendFriendRequest") as any;
 
@@ -490,7 +490,7 @@ async function performAdvancedSearch(switcher?: any) {
         return;
     }
 
-    const btn = document.querySelector<HTMLElement>("#nightcord-validsearch-btn");
+    const btn = document.querySelector<HTMLElement>("#zenkord-validsearch-btn");
     if (btn) btn.classList.add("loading");
 
     // 1. Check if user already exists in extraUsersCache or UserStore
@@ -607,11 +607,11 @@ function mountSearchButton(switcher?: any) {
         input.style.paddingRight = "54px";
     }
 
-    let btn = container.querySelector<HTMLElement>("#nightcord-validsearch-btn");
+    let btn = container.querySelector<HTMLElement>("#zenkord-validsearch-btn");
     if (!btn) {
         btn = document.createElement("div");
-        btn.id = "nightcord-validsearch-btn";
-        btn.className = "nightcord-validsearch-btn";
+        btn.id = "zenkord-validsearch-btn";
+        btn.className = "zenkord-validsearch-btn";
         btn.setAttribute("role", "button");
         btn.setAttribute("tabindex", "0");
         btn.setAttribute("aria-label", t("Advanced User Search"));
@@ -701,7 +701,7 @@ function getAllCachedUsersWithNicks(): Array<{ user: any; nicks: Set<string> }> 
         for (const id of friendIds) {
             getOrCreate(id);
         }
-        const rels = (RelationshipStore as any).getRelationships?.();
+        const rels = RelationshipStore.getRelationships?.();
         if (rels && typeof rels === "object") {
             for (const id of Object.keys(rels)) {
                 getOrCreate(id);
@@ -948,7 +948,7 @@ function hasMatchingUser(cleanQuery: string, results: any[], extraItems: any[]):
 export default definePlugin({
     name: "ValidSearch",
     description: "Find any user in Quick Switcher by User ID or username, including blocked users and users without mutual servers.",
-    authors: [{ name: "Nightcord", id: 0n }],
+    authors: [{ name: "Zenkord", id: 0n }],
     enabledByDefault: true,
     settings,
     patches: [
@@ -963,9 +963,9 @@ export default definePlugin({
 
     start() {
         const style = document.createElement("style");
-        style.id = "nightcord-validsearch-css";
+        style.id = "zenkord-validsearch-css";
         style.textContent = `
-.nightcord-validsearch-btn {
+.zenkord-validsearch-btn {
     position: absolute;
     width: 28px;
     height: 28px;
@@ -982,26 +982,26 @@ export default definePlugin({
     user-select: none;
     box-sizing: border-box;
 }
-.nightcord-validsearch-btn svg path {
+.zenkord-validsearch-btn svg path {
     fill: currentColor !important;
 }
-.nightcord-validsearch-btn:hover {
+.zenkord-validsearch-btn:hover {
     color: var(--interactive-hover, #ffffff);
     background-color: var(--background-modifier-selected, rgba(255, 255, 255, 0.18));
     border-color: rgba(255, 255, 255, 0.22);
     transform: translateY(-50%) scale(1.05);
 }
-.nightcord-validsearch-btn:active {
+.zenkord-validsearch-btn:active {
     color: var(--interactive-active, #ffffff);
     background-color: var(--background-modifier-active, rgba(255, 255, 255, 0.24));
     transform: translateY(-50%) scale(0.95);
 }
-.nightcord-validsearch-btn.loading {
+.zenkord-validsearch-btn.loading {
     opacity: 0.6;
     pointer-events: none;
-    animation: nightcord-spin 1s linear infinite;
+    animation: zenkord-spin 1s linear infinite;
 }
-@keyframes nightcord-spin {
+@keyframes zenkord-spin {
     from { transform: translateY(-50%) rotate(0deg); }
     to { transform: translateY(-50%) rotate(360deg); }
 }
@@ -1071,8 +1071,8 @@ export default definePlugin({
             switcherObserver.disconnect();
             switcherObserver = null;
         }
-        document.getElementById("nightcord-validsearch-css")?.remove();
-        document.getElementById("nightcord-validsearch-btn")?.remove();
+        document.getElementById("zenkord-validsearch-css")?.remove();
+        document.getElementById("zenkord-validsearch-btn")?.remove();
 
         if (boundOnChunk) {
             try { FluxDispatcher.unsubscribe("GUILD_MEMBERS_CHUNK", boundOnChunk); } catch {}

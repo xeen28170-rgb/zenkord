@@ -1,28 +1,31 @@
-import { t } from "../autoTranslateNightcord";
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+/*
+ * Zenkord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 import "./styles.css";
 
 import { BaseText } from "@components/BaseText";
 import { Button, TextButton } from "@components/Button";
 import { Card } from "@components/Card";
 import { Heading, HeadingTertiary } from "@components/Heading";
-import { ClockIcon, CloudUploadIcon, FolderIcon, LinkIcon, LogIcon, MagnifyingGlassIcon, RestartIcon } from "@components/Icons";
+import { CloudUploadIcon, FolderIcon, LogIcon, MagnifyingGlassIcon, RestartIcon } from "@components/Icons";
 import { Notice } from "@components/Notice";
 import { Paragraph } from "@components/Paragraph";
 import { SettingsTab, wrapTab } from "@components/settings";
-import { SpecialCard } from "@components/settings/SpecialCard";
 import { Switch } from "@components/Switch";
 import { classNameFactory } from "@utils/css";
 import { openUserProfile } from "@utils/discord";
 import { Margins } from "@utils/margins";
 import { Alerts, GuildMemberCountStore, GuildMemberStore, GuildStore, React, Toasts, useStateFromStores } from "@webpack/common";
 
-import { BRAND_ICON_DATA_URL, BRAND_NAME } from "../_kamidereCompat/branding";
+import { t } from "../autoTranslateZenkord";
 import {
     clearHydratedGuildSnapshot,
     clearHydratedGuildSnapshots,

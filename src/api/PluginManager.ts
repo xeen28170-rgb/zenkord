@@ -26,7 +26,7 @@ import { addMessageDecoration, removeMessageDecoration } from "@api/MessageDecor
 import { addMessageClickListener, addMessagePreEditListener, addMessagePreSendListener, removeMessageClickListener, removeMessagePreEditListener, removeMessagePreSendListener } from "@api/MessageEvents";
 import { addMessagePopoverButton, removeMessagePopoverButton } from "@api/MessagePopover";
 import { addNicknameIcon, removeNicknameIcon } from "@api/NicknameIcons";
-import { Settings, SettingsStore } from "@api/Settings";
+import { getForcedPluginState, Settings, SettingsStore } from "@api/Settings";
 import { disableStyle, enableStyle } from "@api/Styles";
 import { Logger } from "@utils/Logger";
 import { onlyOnce } from "@utils/onlyOnce";
@@ -60,6 +60,11 @@ const subscribedFluxEventsPlugins = new Set<string>();
 export function isPluginEnabled(p: string) {
     const meta = PluginMeta[p];
     if (!meta) return false;
+
+    if (!meta.required) {
+        const forced = getForcedPluginState(meta);
+        if (forced) return forced === "on";
+    }
 
     return (
         meta.required ||
@@ -424,6 +429,22 @@ export const initPluginManager = onlyOnce(function init() {
         (SettingsStore.plain as any)[MIGRATION_FLAG] = true;
         SettingsStore.markAsChanged();
     }
+
+    // Le forçage de Settings.ts peut tourner avant que ~plugins soit prêt : on le réapplique ici
+    let forcedChanged = false;
+    for (const name in PluginMeta) {
+        const meta = PluginMeta[name];
+        if (meta.required) continue;
+        const forced = getForcedPluginState(meta);
+        if (!forced) continue;
+        const enabled = forced === "on";
+        const s = SettingsStore.plain.plugins[name];
+        if (s?.enabled === enabled) continue;
+        if (s) s.enabled = enabled;
+        else SettingsStore.plain.plugins[name] = { enabled };
+        forcedChanged = true;
+    }
+    if (forcedChanged) SettingsStore.markAsChanged();
 
     // Use PluginMeta for dependency resolution and API detection (no plugin module eval)
     for (const name in PluginMeta) {

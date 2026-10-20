@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -11,7 +11,7 @@ import { definePluginSettings } from "@api/Settings";
 import definePlugin, { OptionType } from "@utils/types";
 import { React } from "@webpack/common";
 
-import { t } from "../autoTranslateNightcord";
+import { t } from "../autoTranslateZenkord";
 
 // ── Settings ───────────────────────────────────────────────────────────────────
 
@@ -127,7 +127,7 @@ function extractHtmlItems(message: any): HtmlItem[] {
 
 function injectScrollbarStyle(rawHtml: string): string {
     const scrollbarStyle = `
-<style id="nightcord-preview-scrollbar">
+<style id="zenkord-preview-scrollbar">
     html, body {
         scrollbar-width: thin;
         scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
@@ -430,7 +430,7 @@ function HtmlPreviewAccessory({ message }: { message: any; }) {
 
 // ── Plugin Definition ──────────────────────────────────────────────────────────
 
-const ACCESSORY_ID = "nightcord-html-preview";
+const ACCESSORY_ID = "zenkord-html-preview";
 
 export default definePlugin({
     name: "PreviewHTML",

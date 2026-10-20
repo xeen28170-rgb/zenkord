@@ -143,7 +143,7 @@
 .pw-viewport-wrapper {
     position: relative;
     width: 100%;
-    background: #ffffff;
+    background: #fff;
     overflow: hidden;
 }
 
@@ -159,7 +159,7 @@
     height: 100%;
     border: none;
     display: block;
-    background: #ffffff;
+    background: #fff;
 }
 
 .pw-loading-overlay {

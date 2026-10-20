@@ -1,18 +1,19 @@
 /*
- * Nightcord, a Discord client mod
- * Copyright (c) 2026 Nightcord contributors
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { DataStore } from "@api/index";
-import definePlugin from "@utils/types";
-import { Avatar, Button, closeModal, Menu, openModal, React, ScrollerThin, SortedGuildStore, Text } from "@webpack/common";
 import { Card } from "@components/Card";
 import { Flex, FlexAlign, FlexDirection, FlexJustify } from "@components/Flex";
+import definePlugin from "@utils/types";
 import { findByPropsLazy } from "@webpack";
+import { Button, Menu, openModal, React, ScrollerThin, SortedGuildStore } from "@webpack/common";
+
+import { t } from "../autoTranslateZenkord";
 import { FolderIconEditModal, int2rgba } from "./modal";
 import { CustomFolderIconData, FolderIconsMap, ServerFolderProps } from "./types";
-import { t } from "../autoTranslateNightcord";
 
 const folderClasses = findByPropsLazy("folderPreviewWrapper", "folderPreview") as any;
 
@@ -49,7 +50,7 @@ function openEditFolderModal(props: ServerFolderProps) {
         <FolderIconEditModal
             folderProps={props}
             initialData={initialData}
-            onSave={(data) => {
+            onSave={data => {
                 folderIconsStore[folderIdStr] = data;
                 saveFolderIcons();
             }}

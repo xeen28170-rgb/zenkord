@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Zenkord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -23,8 +23,7 @@
     cursor: pointer !important;
     background: rgba(0, 0, 0, 0.6) !important;
     backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
-    color: #ffffff !important;
+    color: #fff !important;
     transition: transform 0.1s ease !important;
     border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08)) !important;
     outline: none !important;
@@ -35,7 +34,7 @@
 .nc-quick-dm-button:hover {
     background: rgba(0, 0, 0, 0.6) !important;
     border-color: var(--border-subtle, rgba(255, 255, 255, 0.08)) !important;
-    color: #ffffff !important;
+    color: #fff !important;
 }
 
 .nc-quick-dm-button:active {
@@ -46,11 +45,11 @@
     width: 16px !important;
     height: 16px !important;
     display: block !important;
-    color: #ffffff !important;
-    fill: #ffffff !important;
+    color: #fff !important;
+    fill: #fff !important;
 }
 
 .nc-quick-dm-button svg path {
-    fill: #ffffff !important;
-    color: #ffffff !important;
+    fill: #fff !important;
+    color: #fff !important;
 }

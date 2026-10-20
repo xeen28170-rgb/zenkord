@@ -1,15 +1,16 @@
 /*
- * Nightcord, a Discord client mod
- * Copyright (c) 2026 Nightcord contributors
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { app, dialog, IpcMainInvokeEvent, shell } from "electron";
-import { mkdir, writeFile, unlink } from "node:fs/promises";
-import * as path from "node:path";
-import * as https from "node:https";
-import * as http from "node:http";
 import { createWriteStream } from "node:fs";
+import { mkdir, unlink } from "node:fs/promises";
+import * as http from "node:http";
+import * as https from "node:https";
+import * as path from "node:path";
+
+import { app, dialog, IpcMainInvokeEvent, shell } from "electron";
 
 function sanitizeName(name: string): string {
     return name.replace(/[<>:"/\\|?*\x00-\x1F]/g, "_").trim().slice(0, 100) || "unnamed";
@@ -95,7 +96,7 @@ export async function downloadAndSaveMedia(
             headers: {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
             }
-        }, (res) => {
+        }, res => {
             // Handle redirects
             if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
                 downloadAndSaveMedia(_event, { ...data, url: res.headers.location })
@@ -111,7 +112,7 @@ export async function downloadAndSaveMedia(
             const fileStream = createWriteStream(fullPath);
             let downloadedBytes = 0;
 
-            res.on("data", (chunk) => {
+            res.on("data", chunk => {
                 downloadedBytes += chunk.length;
             });
 
@@ -122,14 +123,14 @@ export async function downloadAndSaveMedia(
                 resolve({ savedPath: fullPath, size: downloadedBytes });
             });
 
-            fileStream.on("error", (err) => {
+            fileStream.on("error", err => {
                 fileStream.close();
                 unlink(fullPath).catch(() => { });
                 reject(err);
             });
         });
 
-        req.on("error", (err) => {
+        req.on("error", err => {
             reject(err);
         });
 

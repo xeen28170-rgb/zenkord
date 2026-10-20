@@ -1,18 +1,19 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { findGroupChildrenByChildId, NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { definePluginSettings } from "@api/Settings";
+import { Card } from "@components/Card";
+import { Flex, FlexAlign, FlexJustify } from "@components/Flex";
 import definePlugin, { OptionType } from "@utils/types";
 import { Button, Menu, React, SelectedChannelStore, UserStore, VoiceStateStore } from "@webpack/common";
-import { Flex, FlexAlign, FlexJustify } from "@components/Flex";
-import { Card } from "@components/Card";
+
+import { t } from "../autoTranslateZenkord";
 import { voiceIsolatorEngine } from "./engine";
 import { VoiceIsolatorState } from "./types";
-import { t } from "../autoTranslateNightcord";
 
 const settings = definePluginSettings({
     attenuationVolume: {
@@ -35,10 +36,16 @@ const settings = definePluginSettings({
         default: 300,
         restartNeeded: false
     },
-    autoIsolateNewJoiners: {
-        description: "Automatically add users who join the voice channel to the isolated list.",
+    attenuateNewJoiners: {
+        description: "Automatically lower the volume of users who join the voice channel while isolation is active.",
         type: OptionType.BOOLEAN,
         default: true,
+        restartNeeded: false
+    },
+    autoIsolateNewJoiners: {
+        description: "Automatically add users who join the voice channel to the isolated list instead of lowering their volume.",
+        type: OptionType.BOOLEAN,
+        default: false,
         restartNeeded: false
     }
 });
@@ -71,6 +78,7 @@ const UserContextMenuPatch: NavContextMenuPatchCallback = (children, { user }) =
                     attenuationVolume: settings.store.attenuationVolume,
                     boostTarget: settings.store.boostTarget,
                     targetVolume: settings.store.targetVolume,
+                    attenuateNewJoiners: settings.store.attenuateNewJoiners,
                     autoIsolateNewJoiners: settings.store.autoIsolateNewJoiners
                 });
             }}
@@ -175,6 +183,7 @@ export default definePlugin({
                         attenuationVolume: settings.store.attenuationVolume,
                         boostTarget: settings.store.boostTarget,
                         targetVolume: settings.store.targetVolume,
+                        attenuateNewJoiners: settings.store.attenuateNewJoiners,
                         autoIsolateNewJoiners: settings.store.autoIsolateNewJoiners
                     });
                 }
@@ -185,6 +194,7 @@ export default definePlugin({
                 attenuationVolume: settings.store.attenuationVolume,
                 boostTarget: settings.store.boostTarget,
                 targetVolume: settings.store.targetVolume,
+                attenuateNewJoiners: settings.store.attenuateNewJoiners,
                 autoIsolateNewJoiners: settings.store.autoIsolateNewJoiners
             });
         },

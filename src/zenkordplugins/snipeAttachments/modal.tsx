@@ -1,15 +1,16 @@
 /*
- * Nightcord, a Discord client mod
- * Copyright (c) 2026 Nightcord contributors
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { Button, ModalCloseButton, ModalContent, ModalFooter, ModalHeader, ModalRoot, React, ScrollerThin, Text, TextInput, showToast, Toasts } from "@webpack/common";
-import { ModalSize } from "@utils/modal";
-import { Flex, FlexAlign, FlexDirection, FlexJustify } from "@components/Flex";
 import { Card } from "@components/Card";
+import { Flex, FlexAlign, FlexJustify } from "@components/Flex";
+import { ModalSize } from "@utils/modal";
+import { Button, ModalCloseButton, ModalContent, ModalFooter, ModalHeader, ModalRoot, React, ScrollerThin, TextInput } from "@webpack/common";
+
+import { t } from "../autoTranslateZenkord";
 import { SnipedAttachment } from "./types";
-import { t } from "../autoTranslateNightcord";
 
 function formatBytes(bytes: number): string {
     if (bytes === 0) return "0 B";

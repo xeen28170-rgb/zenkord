@@ -1,11 +1,11 @@
-/*
- * Nightcord, a Discord client mod
+﻿/*
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { app, IpcMainInvokeEvent } from "electron";
 import * as childProcess from "child_process";
+import { app, IpcMainInvokeEvent } from "electron";
 import * as fs from "fs";
 import * as path from "path";
 
@@ -18,7 +18,7 @@ export interface AudioProcessInfo {
     allPids: number[];
 }
 
-const CS_CODE = `using System;
+const CS_CODE = String.raw`using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
@@ -218,7 +218,7 @@ async function ensureHelperBinary(): Promise<string | null> {
 
     compilePromise = (async () => {
         try {
-            const targetDir = path.join(app.getPath("userData"), "nightcord-helpers");
+            const targetDir = path.join(app.getPath("userData"), "zenkord-helpers");
             await fs.promises.mkdir(targetDir, { recursive: true });
             const exeFile = path.join(targetDir, "audio_sessions_query.exe");
             const csFile = path.join(targetDir, "audio_sessions_query.cs");
@@ -248,7 +248,7 @@ async function ensureHelperBinary(): Promise<string | null> {
                     csc,
                     ["/target:exe", `/out:${exeFile}`, "/nologo", csFile],
                     { timeout: 10000 },
-                    (err) => {
+                    err => {
                         if (err) reject(err);
                         else resolve();
                     }
@@ -315,7 +315,7 @@ export async function getAudioProcesses(_event: IpcMainInvokeEvent): Promise<Aud
             if (!p.name || !p.pid) return false;
             const lower = p.name.toLowerCase();
             if (SYSTEM_PROCESS_BLACKLIST.has(lower)) return false;
-            if (lower === "discord" || lower === "nightcord") {
+            if (lower === "discord" || lower === "zenkord") {
                 if (p.allPids?.includes(discordPid) || p.pid === discordPid) return false;
             }
             return true;

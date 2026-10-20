@@ -1,17 +1,18 @@
 /*
- * Nightcord, a Discord client mod
- * Copyright (c) 2026 Nightcord contributors
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { definePluginSettings } from "@api/Settings";
+import { Card } from "@components/Card";
+import { Flex, FlexAlign, FlexJustify } from "@components/Flex";
 import definePlugin, { OptionType } from "@utils/types";
 import { Button, React } from "@webpack/common";
-import { Flex, FlexAlign, FlexDirection, FlexJustify } from "@components/Flex";
-import { Card } from "@components/Card";
+
+import { t } from "../autoTranslateZenkord";
 import { screenFreezeEngine } from "./engine";
 import { ScreenFreezeState } from "./types";
-import { t } from "../autoTranslateNightcord";
 
 export interface KeybindConfig {
     code: string;

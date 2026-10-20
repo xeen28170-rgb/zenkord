@@ -1,7 +1,6 @@
 /*
- * Zenkord 2FA Authenticator — Military Grade Cascaded Cryptography
- * Dual-Layer: AES-256-GCM + ChaCha20-Poly1305 with PBKDF2-SHA512 Key Stretching
- * Copyright (c) 2026 Nightcord Team
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -125,7 +124,7 @@ function chacha20Block(key: Uint8Array, counter: number, nonce: Uint8Array): Uin
 
 function chacha20Xor(key: Uint8Array, counter: number, nonce: Uint8Array, input: Uint8Array): Uint8Array {
     const output = new Uint8Array(input.length);
-    let blockCount = Math.ceil(input.length / 64);
+    const blockCount = Math.ceil(input.length / 64);
     for (let b = 0; b < blockCount; b++) {
         const keyStream = chacha20Block(key, counter + b, nonce);
         const start = b * 64;
@@ -191,13 +190,13 @@ class Poly1305 {
             t3 = tView.getUint32(12, true);
         }
 
-        let d0 = (this.h0 + (t0 & 0x3ffffff)) >>> 0;
-        let d1 = (this.h1 + (((t0 >>> 26) | (t1 << 6)) & 0x3ffffff)) >>> 0;
-        let d2 = (this.h2 + (((t1 >>> 20) | (t2 << 12)) & 0x3ffffff)) >>> 0;
-        let d3 = (this.h3 + (((t2 >>> 14) | (t3 << 18)) & 0x3ffffff)) >>> 0;
-        let d4 = (this.h4 + (t3 >>> 8) + (isLast ? 0 : (1 << 24))) >>> 0;
+        const d0 = (this.h0 + (t0 & 0x3ffffff)) >>> 0;
+        const d1 = (this.h1 + (((t0 >>> 26) | (t1 << 6)) & 0x3ffffff)) >>> 0;
+        const d2 = (this.h2 + (((t1 >>> 20) | (t2 << 12)) & 0x3ffffff)) >>> 0;
+        const d3 = (this.h3 + (((t2 >>> 14) | (t3 << 18)) & 0x3ffffff)) >>> 0;
+        const d4 = (this.h4 + (t3 >>> 8) + (isLast ? 0 : (1 << 24))) >>> 0;
 
-        let h0 = d0 * this.r0 + d1 * this.s4 + d2 * this.s3 + d3 * this.s2 + d4 * this.s1;
+        const h0 = d0 * this.r0 + d1 * this.s4 + d2 * this.s3 + d3 * this.s2 + d4 * this.s1;
         let h1 = d0 * this.r1 + d1 * this.r0 + d2 * this.s4 + d3 * this.s3 + d4 * this.s2;
         let h2 = d0 * this.r2 + d1 * this.r1 + d2 * this.r0 + d3 * this.s4 + d4 * this.s3;
         let h3 = d0 * this.r3 + d1 * this.r2 + d2 * this.r1 + d3 * this.r0 + d4 * this.s4;
@@ -249,19 +248,19 @@ class Poly1305 {
         let f2 = ((this.h2 >>> 12) | (this.h3 << 14)) >>> 0;
         let f3 = ((this.h3 >>> 18) | (this.h4 << 8)) >>> 0;
 
-        let g0 = (f0 + 5) >>> 0;
-        let g1 = (f1 + (g0 < 5 ? 1 : 0)) >>> 0;
-        let g2 = (f2 + (g1 < f1 ? 1 : 0)) >>> 0;
-        let g3 = (f3 + (g2 < f2 ? 1 : 0)) >>> 0;
+        const g0 = (f0 + 5) >>> 0;
+        const g1 = (f1 + (g0 < 5 ? 1 : 0)) >>> 0;
+        const g2 = (f2 + (g1 < f1 ? 1 : 0)) >>> 0;
+        const g3 = (f3 + (g2 < f2 ? 1 : 0)) >>> 0;
 
-        let mask = (g3 >>> 2) & 1 ? 0 : 0xffffffff;
+        const mask = (g3 >>> 2) & 1 ? 0 : 0xffffffff;
         f0 = (f0 & mask) | (g0 & ~mask);
         f1 = (f1 & mask) | (g1 & ~mask);
         f2 = (f2 & mask) | (g2 & ~mask);
         f3 = (f3 & mask) | (g3 & ~mask);
 
-        let out = new Uint8Array(16);
-        let outView = new DataView(out.buffer);
+        const out = new Uint8Array(16);
+        const outView = new DataView(out.buffer);
         outView.setUint32(0, (f0 + this.pad0) >>> 0, true);
         outView.setUint32(4, (f1 + this.pad1 + (f0 + this.pad0 > 0xffffffff ? 1 : 0)) >>> 0, true);
         outView.setUint32(8, (f2 + this.pad2 + (f1 + this.pad1 > 0xffffffff ? 1 : 0)) >>> 0, true);

@@ -1,15 +1,15 @@
 /*
- * Nightcord, a Discord client mod
- * Copyright (c) 2026 contributors
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { Logger } from "@utils/Logger";
-import { PluginNative } from "@utils/types";
-import definePlugin from "@utils/types";
+import definePlugin, { PluginNative } from "@utils/types";
 import { Message } from "@vencord/discord-types";
-import { ChannelStore, MessageStore, showToast, Toasts, Menu, React } from "@webpack/common";
-import { t } from "../autoTranslateNightcord";
+import { ChannelStore, Menu, MessageStore, React,showToast, Toasts } from "@webpack/common";
+
+import { t } from "../autoTranslateZenkord";
 
 const Native = VencordNative.pluginHelpers.SaveVideos as PluginNative<typeof import("./native")>;
 const logger = new Logger("SaveVideos");
@@ -39,7 +39,7 @@ function sanitizeFilename(name: string): string {
 
 function getFilenameFromUrl(url: string, fallback: string): string {
     try {
-        const pathname = new URL(url).pathname;
+        const { pathname } = new URL(url);
         const part = pathname.split("/").pop() || "";
         const clean = sanitizeFilename(part);
         if (clean && clean.length >= 3) return clean;
@@ -264,7 +264,7 @@ async function downloadMedia(media: MediaItem[]) {
     }
 }
 
-import { iconsModule } from "@plugins/_core/concatenatedModules";
+import { iconsModule } from "@equicordplugins/_core/concatenatedModules";
 
 const MessageContextMenuPatch = (children: any[], props: MessageContextProps) => {
     const message = props?.message;
@@ -319,7 +319,7 @@ const MessageContextMenuPatch = (children: any[], props: MessageContextProps) =>
 export default definePlugin({
     name: "SaveVideos",
     description: "Download all media (images & videos) from a message, or all media from a user in a channel.",
-    authors: [{ name: "Zenkord", id: 0n }],
+    authors: [{ name: "zenkord", id: 0n }],
     dependencies: ["MessagePopoverAPI"],
     enabledByDefault: false,
 

@@ -1,13 +1,13 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import * as crypto from "crypto";
 import { app, BrowserWindow, session, shell } from "electron";
 import * as fs from "fs";
 import * as path from "path";
-import * as crypto from "crypto";
 
 let isSetup = false;
 
@@ -92,8 +92,6 @@ export function teardown() {
     }
 }
 
-
-
 /**
  * Execute navigation actions (back, forward, reload) on the active browser iframe subframe.
  * Uses Electron's WebFrameMain API to bypass cross-origin CORS locks.
@@ -103,7 +101,7 @@ export async function navigateFrame(action: "back" | "forward" | "reload"): Prom
         const mainWindow = BrowserWindow.getAllWindows().find(w => !w.isDestroyed());
         if (!mainWindow) return false;
 
-        const mainFrame = (mainWindow.webContents as any).mainFrame;
+        const { mainFrame } = (mainWindow.webContents as any);
         if (!mainFrame) return false;
 
         let script = "";
@@ -124,10 +122,9 @@ export async function navigateFrame(action: "back" | "forward" | "reload"): Prom
     }
 }
 
-
 // ─── Extension Management ────────────────────────────────────────────────────
 
-const EXTENSIONS_DIR = path.join(app.getPath("userData"), "nightcord-extensions");
+const EXTENSIONS_DIR = path.join(app.getPath("userData"), "zenkord-extensions");
 
 function ensureExtensionsDir() {
     if (!fs.existsSync(EXTENSIONS_DIR)) fs.mkdirSync(EXTENSIONS_DIR, { recursive: true });
@@ -214,7 +211,7 @@ export interface ExtensionInfo {
 
 /**
  * Install an extension from an unpacked folder or a .crx file.
- * The files are copied to the nightcord-extensions userData directory,
+ * The files are copied to the zenkord-extensions userData directory,
  * so they persist across Discord restarts.
  */
 export async function installExtension(srcPath: string): Promise<ExtensionInfo> {

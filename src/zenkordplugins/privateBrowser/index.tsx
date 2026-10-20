@@ -1,19 +1,18 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import definePlugin, { PluginNative } from "@utils/types";
 import { addServerListElement, removeServerListElement, ServerListRenderPosition } from "@api/ServerList";
-import { React } from "@webpack/common";
-import { BrowserButton, cleanupBrowserInterval } from "./components/BrowserButton";
-import ErrorBoundary from "@components/ErrorBoundary";
-import { FluxDispatcher } from "@webpack/common";
-import { OptionType } from "@utils/types";
 import { definePluginSettings } from "@api/Settings";
-import { forceServerListRerender } from "@zenkordplugins/_utils/serverListRefresh";
+import ErrorBoundary from "@components/ErrorBoundary";
+import definePlugin, { OptionType, PluginNative } from "@utils/types";
+import { FluxDispatcher, React } from "@webpack/common";
 import { setOverlayActive } from "@zenkordplugins/_utils/fullscreenOverlayHelper";
+import { forceServerListRerender } from "@zenkordplugins/_utils/serverListRefresh";
+
+import { BrowserButton, cleanupBrowserInterval } from "./components/BrowserButton";
 
 export const Native = VencordNative.pluginHelpers.PrivateBrowser as PluginNative<any>;
 
@@ -90,7 +89,7 @@ function handleOtherPluginToggle(e: any) {
 function BrowserButtonWrapper() {
     const [, forceUpdate] = React.useState({});
     updateButtonState = () => forceUpdate({});
-    
+
     return <BrowserButton />;
 }
 
@@ -102,17 +101,17 @@ export default definePlugin({
     authors: [{ name: "Zenkord", id: 1n }],
     dependencies: ["ServerListAPI"],
     settings,
-    
+
     start() {
         addServerListElement(ServerListRenderPosition.Above, RenderElement);
         forceServerListRerender();
-        
+
         FluxDispatcher.subscribe("CHANNEL_SELECT", handleDiscordNavigation);
         FluxDispatcher.subscribe("GUILD_SELECT", handleDiscordNavigation);
         FluxDispatcher.subscribe("QXCHAT_TOGGLE", handleOtherPluginToggle);
         FluxDispatcher.subscribe("YOUTUBE_TOGGLE", handleOtherPluginToggle);
-        FluxDispatcher.subscribe("NIGHTCORDNEWS_TOGGLE", handleOtherPluginToggle);
-        
+        FluxDispatcher.subscribe("ZENKORDNEWS_TOGGLE", handleOtherPluginToggle);
+
         Native.setup().catch(() => {});
     },
 
@@ -121,13 +120,13 @@ export default definePlugin({
         setOverlayActive("browser", false);
         removeServerListElement(ServerListRenderPosition.Above, RenderElement);
         forceServerListRerender();
-        
+
         FluxDispatcher.unsubscribe("CHANNEL_SELECT", handleDiscordNavigation);
         FluxDispatcher.unsubscribe("GUILD_SELECT", handleDiscordNavigation);
         FluxDispatcher.unsubscribe("QXCHAT_TOGGLE", handleOtherPluginToggle);
         FluxDispatcher.unsubscribe("YOUTUBE_TOGGLE", handleOtherPluginToggle);
-        FluxDispatcher.unsubscribe("NIGHTCORDNEWS_TOGGLE", handleOtherPluginToggle);
-        
+        FluxDispatcher.unsubscribe("ZENKORDNEWS_TOGGLE", handleOtherPluginToggle);
+
         cleanupBrowserInterval();
         Native.teardown().catch(() => {});
     }

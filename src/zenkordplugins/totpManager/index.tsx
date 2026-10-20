@@ -1,6 +1,6 @@
 /*
- * Nightcord, a Discord client mod
- * Copyright (c) 2026 Nightcord Team
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -8,8 +8,10 @@ import "./styles.css";
 
 import { ApplicationCommandInputType } from "@api/Commands";
 import { addHeaderBarButton, HeaderBarButton, removeHeaderBarButton } from "@api/HeaderBar";
+import { Settings } from "@api/Settings";
 import definePlugin, { OptionType } from "@utils/types";
-import { t } from "../autoTranslateNightcord";
+
+import { t } from "../autoTranslateZenkord";
 import { openTotpModal, TotpSettingsPanel } from "./components";
 import { startMfaModalObserver, stopMfaModalObserver } from "./mfaModalObserver";
 
@@ -63,9 +65,9 @@ export default definePlugin({
             default: true,
             onChange(val: boolean) {
                 if (val) {
-                    addHeaderBarButton("nightcord-totp-btn", () => <TotpHeaderButton />, 8);
+                    addHeaderBarButton("zenkord-totp-btn", () => <TotpHeaderButton />, 8);
                 } else {
-                    removeHeaderBarButton("nightcord-totp-btn");
+                    removeHeaderBarButton("zenkord-totp-btn");
                 }
             }
         }
@@ -92,13 +94,13 @@ export default definePlugin({
 
     start() {
         startMfaModalObserver();
-        if (this.options.showInHeader.value) {
-            addHeaderBarButton("nightcord-totp-btn", () => <TotpHeaderButton />, 8);
+        if (Settings.plugins.TotpManager?.showInHeader !== false) {
+            addHeaderBarButton("zenkord-totp-btn", () => <TotpHeaderButton />, 8);
         }
     },
 
     stop() {
         stopMfaModalObserver();
-        removeHeaderBarButton("nightcord-totp-btn");
+        removeHeaderBarButton("zenkord-totp-btn");
     }
 });

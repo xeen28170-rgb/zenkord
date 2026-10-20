@@ -1,16 +1,17 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { ContextMenuApi, FluxDispatcher, Menu, React, ReactDOM, Tooltip } from "@webpack/common";
 import { t } from "@api/i18n";
 import { plugins, stopPlugin } from "@api/PluginManager";
-import { openPluginModal } from "@components/settings/tabs/plugins/PluginModal";
 import { Settings } from "@api/Settings";
-import { setQxChatOpen } from "../index";
+import { openPluginModal } from "@components/settings/tabs/plugins/PluginModal";
+import { ContextMenuApi, FluxDispatcher, Menu, React, ReactDOM, Tooltip } from "@webpack/common";
 import { setOverlayActive } from "@zenkordplugins/_utils/fullscreenOverlayHelper";
+
+import { setQxChatOpen } from "../index";
 
 export function QxChatIcon(height: number, width: number, className?: string) {
     // Extracted from qxchat.svg - removed the background rect and adjusted viewBox
@@ -35,7 +36,7 @@ export function QxChatIcon(height: number, width: number, className?: string) {
 export function QxChatButton() {
     const [hovered, setHovered] = React.useState(false);
     const [isOpen, setIsOpen] = React.useState(false);
-    
+
     React.useEffect(() => {
         const handleToggle = (e: any) => {
             setIsOpen(e.isOpen);
@@ -115,17 +116,17 @@ export function QxChatButton() {
                 style={{ position: "relative", display: "flex", justifyContent: "center" }}
             >
                 <div className="wrapper__58105 overlay__58105" aria-hidden="true">
-                    <span className={`item__58105 ${isOpen ? 'visible__58105 selected__58105' : hovered ? 'visible__58105 hovered__58105' : ''}`}></span>
+                    <span className={`item__58105 ${isOpen ? "visible__58105 selected__58105" : hovered ? "visible__58105 hovered__58105" : ""}`}></span>
                 </div>
                 <Tooltip text={<strong>QxChat</strong>} position="right" hideOnClick={false}>
                     {(tooltipProps: any) => (
-                        <div 
+                        <div
                             {...tooltipProps}
                             onClick={handlePress}
                             onMouseDown={stopPropagation}
                             onMouseUp={stopPropagation}
                             onContextMenu={handleContextMenu}
-                            onMouseEnter={(e: any) => { setHovered(true); tooltipProps?.onMouseEnter?.(e); }} 
+                            onMouseEnter={(e: any) => { setHovered(true); tooltipProps?.onMouseEnter?.(e); }}
                             onMouseLeave={(e: any) => { setHovered(false); tooltipProps?.onMouseLeave?.(e); }}
                             style={{
                                 width: 40,
@@ -146,13 +147,13 @@ export function QxChatButton() {
             </div>
 
             {ReactDOM.createPortal(
-                <div style={{ 
-                    position: "fixed", 
-                    top: 0, 
-                    left: 72, 
-                    bottom: 0, 
-                    right: 0, 
-                    zIndex: 999, 
+                <div style={{
+                    position: "fixed",
+                    top: 0,
+                    left: 72,
+                    bottom: 0,
+                    right: 0,
+                    zIndex: 999,
                     backgroundColor: "var(--background-primary)",
                     display: isOpen ? "flex" : "none",
                     flexDirection: "column"
@@ -181,7 +182,7 @@ export function QxChatButton() {
                                 style={{ background: "transparent", color: "#b5bac1", border: "none", borderRadius: 4, padding: 6, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "background 0.1s, color 0.1s" }}
                                 onMouseOver={(e: any) => { e.currentTarget.style.backgroundColor = "#383a40"; e.currentTarget.style.color = "#dbdee1"; }}
                                 onMouseOut={(e: any) => { e.currentTarget.style.backgroundColor = "transparent"; e.currentTarget.style.color = "#b5bac1"; }}
-                                onClick={(e) => { e.preventDefault(); e.stopPropagation(); setQxChatOpen(false); }}
+                                onClick={e => { e.preventDefault(); e.stopPropagation(); setQxChatOpen(false); }}
                             >
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/></svg>
                             </button>
@@ -190,7 +191,7 @@ export function QxChatButton() {
                                 style={{ background: "transparent", color: "#b5bac1", border: "none", borderRadius: 4, padding: 6, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "background 0.1s, color 0.1s" }}
                                 onMouseOver={(e: any) => { e.currentTarget.style.backgroundColor = "#383a40"; e.currentTarget.style.color = "#dbdee1"; }}
                                 onMouseOut={(e: any) => { e.currentTarget.style.backgroundColor = "transparent"; e.currentTarget.style.color = "#b5bac1"; }}
-                                onClick={(e) => {
+                                onClick={e => {
                                     e.preventDefault();
                                     e.stopPropagation();
                                     const targetUrl = "https://qxch.at/app/";
@@ -208,21 +209,21 @@ export function QxChatButton() {
                                 style={{ background: "transparent", color: "#b5bac1", border: "none", borderRadius: 4, padding: 6, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "background 0.1s, color 0.1s" }}
                                 onMouseOver={(e: any) => { e.currentTarget.style.backgroundColor = "#da373c"; e.currentTarget.style.color = "#ffffff"; }}
                                 onMouseOut={(e: any) => { e.currentTarget.style.backgroundColor = "transparent"; e.currentTarget.style.color = "#b5bac1"; }}
-                                onClick={(e) => { e.preventDefault(); e.stopPropagation(); setQxChatOpen(false); }}
+                                onClick={e => { e.preventDefault(); e.stopPropagation(); setQxChatOpen(false); }}
                             >
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
                             </button>
                         </div>
                     </div>
-                    <iframe 
+                    <iframe
                         ref={(el: any) => {
                             if (el) {
                                 el.setAttribute("allow", "camera *; microphone *; display-capture *; fullscreen *; clipboard-read *; clipboard-write *; autoplay *");
                                 el.setAttribute("allowfullscreen", "true");
                             }
                         }}
-                        src="https://qxch.at/app/" 
-                        style={{ width: "100%", height: "100%", border: "none", display: "block", flex: 1 }} 
+                        src="https://qxch.at/app/"
+                        style={{ width: "100%", height: "100%", border: "none", display: "block", flex: 1 }}
                     />
                 </div>,
                 document.body

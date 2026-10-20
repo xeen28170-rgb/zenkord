@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -22,7 +22,8 @@ import {
     UserStore,
     VoiceStateStore,
 } from "@webpack/common";
-import { t } from "../autoTranslateNightcord";
+
+import { t } from "../autoTranslateZenkord";
 
 const ChannelVoiceActions = findByPropsLazy("selectVoiceChannel", "disconnect");
 const VoiceStateActions = findByPropsLazy("selectVoiceChannel", "connectToVoiceChannel");

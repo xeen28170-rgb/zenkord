@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Zenkord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -30,7 +30,7 @@
     height: 36px;
     border-radius: 8px;
     background: var(--brand-500);
-    color: #ffffff;
+    color: #fff;
     flex-shrink: 0;
 }
 

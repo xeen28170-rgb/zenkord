@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -9,9 +9,10 @@ import { definePluginSettings } from "@api/Settings";
 import { openPluginModal } from "@components/settings/tabs/plugins/PluginModal";
 import definePlugin, { OptionType } from "@utils/types";
 import { React } from "@webpack/common";
+
 import plugins from "~plugins";
 
-import { t } from "../autoTranslateNightcord";
+import { t } from "../autoTranslateZenkord";
 
 // ── Settings ───────────────────────────────────────────────────────────────────
 
@@ -109,7 +110,7 @@ const NoCapsChatBarButton: ChatBarButtonFactory = ({ type }) => {
             onClick={toggle}
             onContextMenu={e => {
                 e.preventDefault();
-                openPluginModal(plugins["NoCaps"] ?? plugins["noCaps"]);
+                openPluginModal(plugins.NoCaps ?? plugins.noCaps);
             }}
         >
             <NoCapsIcon enabled={enabled} />

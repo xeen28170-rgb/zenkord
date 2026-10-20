@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -215,11 +215,11 @@ export function HypeSquadSelectComponent() {
 function injectHypeSquadChangerIntoNativePanel() {
     // 1. Inject into new User Profile Editing Panel modal (#user-profile-editing-panel)
     const editingPanel = document.querySelector("#user-profile-editing-panel, [class*='editingPanel_']");
-    if (editingPanel && !document.getElementById("nightcord-hypesquad-changer-modal-container")) {
+    if (editingPanel && !document.getElementById("zenkord-hypesquad-changer-modal-container")) {
         const scroller = editingPanel.querySelector("[class*='content__523e1'], [class*='scroller_'], [class*='scrollRegion_'] > div");
         if (scroller) {
             const container = document.createElement("div");
-            container.id = "nightcord-hypesquad-changer-modal-container";
+            container.id = "zenkord-hypesquad-changer-modal-container";
             container.className = "group__96e81";
             container.style.marginTop = "12px";
             container.style.marginBottom = "16px";
@@ -244,7 +244,7 @@ function injectHypeSquadChangerIntoNativePanel() {
 
     // 2. Inject into standard User Settings sidebar profile view
     const settingsView = document.querySelector("[class*='standardSidebarView_']");
-    if (settingsView && !document.getElementById("nightcord-hypesquad-changer-container")) {
+    if (settingsView && !document.getElementById("zenkord-hypesquad-changer-container")) {
         const sidebar = settingsView.querySelector("[class*='sidebar_']");
         const selectedItem = sidebar?.querySelector("[class*='selected_']");
         const itemText = selectedItem?.textContent?.toLowerCase() || "";
@@ -276,9 +276,9 @@ function injectHypeSquadChangerIntoNativePanel() {
 
                 if (!targetParent) targetParent = contentColumn;
 
-                if (!targetParent.querySelector("#nightcord-hypesquad-changer-container")) {
+                if (!targetParent.querySelector("#zenkord-hypesquad-changer-container")) {
                     const container = document.createElement("div");
-                    container.id = "nightcord-hypesquad-changer-container";
+                    container.id = "zenkord-hypesquad-changer-container";
                     container.style.marginTop = "16px";
                     container.style.marginBottom = "16px";
                     container.style.width = "100%";
@@ -322,7 +322,7 @@ function stopDomObserver() {
         domObserver.disconnect();
         domObserver = null;
     }
-    for (const id of ["nightcord-hypesquad-changer-container", "nightcord-hypesquad-changer-modal-container"]) {
+    for (const id of ["zenkord-hypesquad-changer-container", "zenkord-hypesquad-changer-modal-container"]) {
         const root = roots.get(id);
         if (root) {
             try { root.unmount(); } catch {}

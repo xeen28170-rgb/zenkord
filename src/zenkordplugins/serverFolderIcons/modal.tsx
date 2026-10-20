@@ -1,15 +1,15 @@
 /*
- * Nightcord, a Discord client mod
- * Copyright (c) 2026 Nightcord contributors
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { Button, FormSwitch, ModalCloseButton, ModalContent, ModalFooter, ModalHeader, ModalRoot, React, Slider, Text, TextInput, showToast, Toasts } from "@webpack/common";
+import { Flex, FlexAlign, FlexJustify } from "@components/Flex";
 import { ModalSize } from "@utils/modal";
-import { Flex, FlexAlign, FlexDirection, FlexJustify } from "@components/Flex";
-import { Card } from "@components/Card";
-import { CustomFolderIconData, BackgroundMode, ServerFolderProps } from "./types";
-import { t } from "../autoTranslateNightcord";
+import { Button, ModalCloseButton, ModalContent, ModalFooter, ModalHeader, ModalRoot, React, showToast, Slider, TextInput, Toasts } from "@webpack/common";
+
+import { t } from "../autoTranslateZenkord";
+import { BackgroundMode, CustomFolderIconData, ServerFolderProps } from "./types";
 
 export function int2rgba(rgbVal: number = 0, alpha: number = 1): string {
     const b = rgbVal & 0xFF;
@@ -45,7 +45,7 @@ export function FolderIconEditModal({
         if (!file) return;
 
         if (file.size > 5 * 1024 * 1024) {
-            showToast("File size too large (max 5 MB)", Toasts.Type.DANGER);
+            showToast("File size too large (max 5 MB)", Toasts.Type.FAILURE);
             return;
         }
 
@@ -238,7 +238,7 @@ export function FolderIconEditModal({
                         onClick={() => {
                             onReset();
                             onClose();
-                            showToast("Folder icon reset", Toasts.Type.INFO);
+                            showToast("Folder icon reset", Toasts.Type.MESSAGE);
                         }}
                     >
                         {t("Reset to Default")}

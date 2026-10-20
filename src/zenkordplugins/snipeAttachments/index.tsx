@@ -1,18 +1,19 @@
 /*
- * Nightcord, a Discord client mod
- * Copyright (c) 2026 Nightcord contributors
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { DataStore } from "@api/index";
 import { definePluginSettings } from "@api/Settings";
-import definePlugin, { OptionType, PluginNative } from "@utils/types";
-import { Button, ChannelStore, GuildStore, MessageStore, openModal, React, SelectedChannelStore, TextInput, UserStore, showToast, Toasts } from "@webpack/common";
-import { Flex, FlexAlign, FlexDirection, FlexJustify } from "@components/Flex";
 import { Card } from "@components/Card";
+import { Flex, FlexAlign, FlexJustify } from "@components/Flex";
+import definePlugin, { OptionType, PluginNative } from "@utils/types";
+import { Button, ChannelStore, GuildStore, MessageStore, openModal, React, SelectedChannelStore, showToast, TextInput, Toasts } from "@webpack/common";
+
+import { t } from "../autoTranslateZenkord";
 import { SnipeGalleryModal } from "./modal";
-import { SnipedAttachment, SnipePluginSettings } from "./types";
-import { t } from "../autoTranslateNightcord";
+import { SnipedAttachment } from "./types";
 
 function getNative() {
     return (window as any).VencordNative?.pluginHelpers?.SnipeAttachments as PluginNative<typeof import("./native")> | undefined;
@@ -123,7 +124,7 @@ function extractMediaFromMessage(message: any): MediaItemToDownload[] {
             if (!url) continue;
             const filename = att.filename || att.name || url.split("/").pop()?.split("?")[0] || "file";
             const contentType = att.content_type || att.contentType;
-            const size = att.size;
+            const { size } = att;
             items.push({ id: att.id || url, url, filename, contentType, size });
         }
     }
@@ -174,7 +175,7 @@ async function processIncomingMessage(rawMessage: any) {
     const guild = channel?.guild_id ? GuildStore.getGuild(channel.guild_id) : null;
     const guildName = guild?.name || "DirectMessages";
 
-    const author = message.author;
+    const { author } = message;
     const authorName = author?.global_name || author?.globalName || author?.username || "DiscordUser";
     const authorId = author?.id || "0";
 
@@ -247,7 +248,7 @@ function handleMessageDelete(deletedIds: string[]) {
             if (settings.store.notifyOnDeleted !== false) {
                 showToast(
                     `Attachment sniped from ${record.authorName}: ${record.filename}`,
-                    Toasts.Type.INFO
+                    Toasts.Type.MESSAGE
                 );
             }
         }
@@ -316,7 +317,7 @@ function SnipeAttachmentsSettingsComponent() {
             <SnipeGalleryModal
                 snipedList={[...snipedStore]}
                 savePath={settings.store.savePath || pathValue}
-                onDeleteEntry={(id) => {
+                onDeleteEntry={id => {
                     const idx = snipedStore.findIndex(s => s.id === id);
                     if (idx !== -1) {
                         const item = snipedStore[idx];

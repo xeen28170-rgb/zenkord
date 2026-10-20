@@ -16,7 +16,7 @@ import {
     Tooltip
 } from "@webpack/common";
 
-import { t } from "../autoTranslateNightcord";
+import { t } from "../autoTranslateZenkord";
 
 const mountedRoots = new Map<HTMLElement, ReturnType<typeof createRoot>>();
 let observer: MutationObserver | null = null;
@@ -299,7 +299,7 @@ export default definePlugin({
     description: "Adds a button next to the Message button in user profile popouts to quickly copy the user ID.",
     authors: [
         {
-            name: "Nightcord",
+            name: "Zenkord",
             id: 1539701501679894678n
         }
     ],

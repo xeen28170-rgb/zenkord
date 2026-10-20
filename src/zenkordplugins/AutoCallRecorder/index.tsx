@@ -1,18 +1,20 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { definePluginSettings } from "@api/Settings";
-import definePlugin, { OptionType, IPluginOptionComponentProps } from "@utils/types";
-import { ChannelStore, FluxDispatcher, SelectedChannelStore, React, Avatar, IconUtils, UserStore, RelationshipStore, Toasts } from "@webpack/common";
-import { Button, TextInput } from "@webpack/common/components";
-import { findByPropsLazy, findStoreLazy } from "@webpack";
-import { SafeSearchableSelect } from "@components/SafeSearchableSelect";
-import { startRecording, stopRecording, isCurrentlyRecording, getRecordingDurationMs } from "./recorder";
-import { t } from "../autoTranslateNightcord";
 import "./style.css";
+
+import { definePluginSettings } from "@api/Settings";
+import { SafeSearchableSelect } from "@components/SafeSearchableSelect";
+import definePlugin, { IPluginOptionComponentProps,OptionType } from "@utils/types";
+import { findByPropsLazy, findStoreLazy } from "@webpack";
+import { Avatar, ChannelStore, FluxDispatcher, IconUtils, React, RelationshipStore, SelectedChannelStore, Toasts,UserStore } from "@webpack/common";
+import { Button, TextInput } from "@webpack/common/components";
+
+import { t } from "../autoTranslateZenkord";
+import { getRecordingDurationMs,isCurrentlyRecording, startRecording, stopRecording } from "./recorder";
 
 const VoiceStateStore = findStoreLazy("VoiceStateStore") ?? findByPropsLazy("getVoiceState");
 
@@ -64,7 +66,7 @@ const SavePathSelector = (props: IPluginOptionComponentProps) => {
     return (
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             <div style={{ flex: 1 }}>
-                <TextInput 
+                <TextInput
                     value={settings.store.savePath || ""}
                     placeholder={t("Save directory path (Leave empty for default Downloads)")}
                     onChange={(v: string) => props.setValue(v)}
@@ -208,7 +210,7 @@ function updateUI() {
             document.querySelector('div[class*="titleWrapper_"] > h1') ||
             document.querySelector('div[class*="children_"]') ||
             document.querySelector('section[class*="themed_"] [class*="toolbar_"]') ||
-            document.querySelector('.vc-header-bar-btns');
+            document.querySelector(".vc-header-bar-btns");
 
         if (!titleContainer) return;
 
@@ -220,13 +222,13 @@ function updateUI() {
         } else if (indicator.parentElement !== titleContainer) {
             titleContainer.appendChild(indicator);
         }
-        
-        let timeSpan = indicator.querySelector('.autocall-time');
+
+        let timeSpan = indicator.querySelector(".autocall-time");
         if (!timeSpan) {
-            indicator.innerHTML = `<span class="autocall-time"></span>`;
-            timeSpan = indicator.querySelector('.autocall-time');
+            indicator.innerHTML = "<span class=\"autocall-time\"></span>";
+            timeSpan = indicator.querySelector(".autocall-time");
         }
-        
+
         if (timeSpan) {
             timeSpan.textContent = formatTime(getRecordingDurationMs());
         }
@@ -262,7 +264,7 @@ function stopUIInterval() {
 
 async function handleVoiceStateUpdates(e: any) {
     if (!isCurrentlyRecording() || !lastChannelId) return;
-    
+
     const updates = Array.isArray(e.voiceStates) ? e.voiceStates : (e.voiceState ? [e.voiceState] : []);
     for (const update of updates) {
         if (update.userId === UserStore?.getCurrentUser?.()?.id) {
@@ -273,10 +275,10 @@ async function handleVoiceStateUpdates(e: any) {
                 return;
             }
         }
-        
+
         if (update.channelId === lastChannelId) {
             if (isBlacklistedUserInChannel(lastChannelId)) {
-                Toasts.show(Toasts.create(t("Blacklisted user in channel."), Toasts.Type.WARNING));
+                Toasts.show(Toasts.create(t("Blacklisted user in channel."), Toasts.Type.MESSAGE));
                 await stopRecording();
                 stopUIInterval();
                 break;
@@ -313,7 +315,7 @@ async function handleVoiceChannelSelect(e: any) {
 
     if (newChannelId && lastChannelId !== newChannelId) {
         if (isBlacklistedUserInChannel(newChannelId)) {
-            Toasts.show(Toasts.create(t("Blacklisted user in channel."), Toasts.Type.WARNING));
+            Toasts.show(Toasts.create(t("Blacklisted user in channel."), Toasts.Type.MESSAGE));
         } else {
             await startRecording({
                 mode: settings.store.mode as any,
@@ -340,12 +342,12 @@ export default definePlugin({
     authors: [{ name: "Zenkord", id: 0n }],
     enabledByDefault: false,
     settings,
-    
+
     start() {
         lastChannelId = getConnectedVoiceChannelId();
         if (lastChannelId) {
             if (isBlacklistedUserInChannel(lastChannelId)) {
-                Toasts.show(Toasts.create(t("Blacklisted user in channel."), Toasts.Type.WARNING));
+                Toasts.show(Toasts.create(t("Blacklisted user in channel."), Toasts.Type.MESSAGE));
             } else {
                 startRecording({
                     mode: settings.store.mode as any,
@@ -372,11 +374,11 @@ export default definePlugin({
         FluxDispatcher.unsubscribe("VOICE_CHANNEL_SELECT", handleVoiceChannelSelect);
         FluxDispatcher.unsubscribe("VOICE_STATE_UPDATES", handleVoiceStateUpdates);
         stopUIInterval();
-        
+
         if (isCurrentlyRecording()) {
             stopRecording();
         }
-        
+
         const indicator = document.getElementById("autocall-indicator");
         if (indicator) indicator.remove();
     }

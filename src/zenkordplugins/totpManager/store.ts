@@ -1,10 +1,11 @@
 /*
- * Nightcord, a Discord client mod
- * Copyright (c) 2026 Nightcord Team
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { DataStore } from "@api/index";
+
 import { TOTPAlgorithm } from "./totp";
 
 export interface TotpAccount {
@@ -19,7 +20,7 @@ export interface TotpAccount {
     createdAt: number;
 }
 
-const STORE_KEY = "nightcord_totp_accounts_v1";
+const STORE_KEY = "zenkord_totp_accounts_v1";
 
 type Listener = () => void;
 const listeners = new Set<Listener>();

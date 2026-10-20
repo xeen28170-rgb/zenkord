@@ -1,12 +1,11 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { MagnifyingGlassIcon } from "@components/Icons";
 import SettingsPlugin from "@plugins/_core/settings";
-import { Devs } from "@utils/constants";
 import { removeFromArray } from "@utils/misc";
 import definePlugin from "@utils/types";
 
@@ -14,10 +13,9 @@ import {
     mountKamidereRuntimeActivity,
     unmountKamidereRuntimeActivity,
 } from "../_kamidereCompat/runtimeActivity";
+import { t } from "../autoTranslateZenkord";
 import MutualScannerTab from "./MutualScannerTab";
 import { resetMutualScannerRuntime } from "./runtime";
-
-import { t } from "../autoTranslateNightcord";
 
 const MUTUAL_SCANNER_SETTINGS_KEY = "kamidere_mutual_scanner";
 
@@ -42,7 +40,7 @@ export default definePlugin({
     name: "MutualScanner",
     enabledByDefault: false,
     description: "Scans selected servers for members that share at least one mutual friend with your account and saves the results locally.",
-    authors: [Devs.clrxxo],
+    authors: [{ name: "clrxxo", id: 0n }],
     dependencies: ["Settings"],
     tags: ["Friends", "Utility"],
     requiresRestart: false,

@@ -38,6 +38,9 @@ export let PresenceStore: t.PresenceStore;
 export let AccessibilityStore: t.AccessibilityStore;
 
 export let GuildStore: t.GuildStore;
+
+export let SortedGuildStore: t.SortedGuildStore;
+export let PrivateChannelSortStore: t.PrivateChannelSortStore;
 export let GuildRoleStore: t.GuildRoleStore;
 export let GuildScheduledEventStore: t.GuildScheduledEventStore;
 export let GuildMemberCountStore: t.GuildMemberCountStore;
@@ -85,8 +88,6 @@ export let QuestStore: t.QuestStore;
 export let PendingReplyStore: t.PendingReplyStore;
 export let ExperimentStore: GenericStore;
 export let UserAffinitiesStore: GenericStore;
-export let SortedGuildStore: GenericStore;
-export let PrivateChannelSortStore: GenericStore;
 
 /**
  * @see jsdoc of {@link t.useStateFromStores}
@@ -128,6 +129,8 @@ waitForStore("UploadAttachmentStore", m => UploadAttachmentStore = m);
 waitForStore("RunningGameStore", m => RunningGameStore = m);
 waitForStore("ActiveJoinedThreadsStore", m => ActiveJoinedThreadsStore = m);
 waitForStore("UserGuildSettingsStore", m => UserGuildSettingsStore = m);
+waitForStore("SortedGuildStore", m => SortedGuildStore = m);
+waitForStore("PrivateChannelSortStore", m => PrivateChannelSortStore = m);
 waitForStore("UserSettingsProtoStore", m => UserSettingsProtoStore = m);
 waitForStore("CallStore", m => CallStore = m);
 waitForStore("ChannelRTCStore", m => ChannelRTCStore = m);
@@ -142,8 +145,6 @@ waitForStore("ApplicationCommandIndexStore", m => ApplicationCommandIndexStore =
 waitForStore("EditMessageStore", m => EditMessageStore = m);
 waitForStore("PendingReplyStore", m => PendingReplyStore = m);
 waitForStore("ExperimentStore", m => ExperimentStore = m);
-waitForStore("SortedGuildStore", m => SortedGuildStore = m);
-waitForStore("PrivateChannelSortStore", m => PrivateChannelSortStore = m);
 waitForStore("QuestStore", m => QuestStore = m);
 waitForStore("UserAffinitiesV2Store", m => UserAffinitiesStore = m);
 waitForStore("ThemeStore", m => {

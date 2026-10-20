@@ -521,6 +521,7 @@ const settings = definePluginSettings({
 
 export default definePlugin({
     name: "StereoInstaller",
+    required: true,
     description: t("Installs and reverts the Discord stereo voice module from selected method sources."),
     tags: ["Utility"],
     authors: [{ name: "irritably", id: 928787166916640838n }],

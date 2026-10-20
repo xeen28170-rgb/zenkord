@@ -28,7 +28,7 @@ export default definePlugin({
     description: "Re-adds keybinds missing in the web version of Discord: ctrl+t, ctrl+shift+t, ctrl+tab, ctrl+shift+tab, ctrl+1-9, ctrl+,. Only works fully on Vesktop/Legcord, not inside your browser",
     tags: ["Shortcuts"],
     authors: [Devs.Ven],
-    enabledByDefault: false,
+    enabledByDefault: true,
 
     onKey(e: KeyboardEvent) {
         const hasCtrl = e.ctrlKey || (e.metaKey && IS_MAC);

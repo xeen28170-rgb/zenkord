@@ -78,8 +78,8 @@ const settings = definePluginSettings({
     },
     groqFallback: {
         type: OptionType.BOOLEAN,
-        description: "When Mistral does not answer, use Groq (open-source GPT-OSS model, ZenkordAI key) before the local correction",
-        default: true,
+        description: "When Mistral does not answer, send the message to Groq (open-source GPT-OSS model) before the local correction. Your text leaves this computer",
+        default: false,
     },
     customWords: {
         type: OptionType.STRING,

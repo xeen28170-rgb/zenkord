@@ -1,4 +1,5 @@
 @supports (height: env(titlebar-area-height)) {
+  /* stylelint-disable-next-line media-feature-name-value-no-unknown */
   @media all and (display-mode: window-controls-overlay) {
     :root {
       /* force title bar to be same as WCO bar height, regardless of zoom, device pixel ratio or OS */

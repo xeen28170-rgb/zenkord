@@ -43,17 +43,17 @@ $ZenkordPatcher = Join-Path $AppDir "dist\desktop\patcher.js"
 $ZenkordPatcher = $ZenkordPatcher.Replace("\", "\\")
 
 $IndexJs = @"
-\"use strict\";
-const path = require(\"path\");
-const fs = require(\"fs\");
+"use strict";
+const path = require("path");
+const fs = require("fs");
 
 // Injection Zenkord
 try {
-    require(\"$ZenkordPatcher\");
+    require("$ZenkordPatcher");
 } catch (e) {
-    console.error(\"Zenkord injection failed:\", e);
+    console.error("Zenkord injection failed:", e);
     // Fallback sur Discord original si possible
-    const originalAsar = path.join(__dirname, \"..\", \"_app.asar\");
+    const originalAsar = path.join(__dirname, "..", "_app.asar");
     if (fs.existsSync(originalAsar)) {
         require(originalAsar);
     }

@@ -199,8 +199,6 @@ function mountBanner() {
             if (ReactDOM?.createRoot) {
                 bannerRoot = ReactDOM.createRoot(bannerContainer);
                 bannerRoot.render(React.createElement(UpdateBanner));
-            } else if (ReactDOM?.render) {
-                ReactDOM.render(React.createElement(UpdateBanner), bannerContainer);
             }
         } catch (e) {
             console.error("[ZenkordUpdater] Error mounting banner:", e);

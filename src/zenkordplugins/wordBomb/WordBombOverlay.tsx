@@ -5,7 +5,7 @@
  */
 
 import { t } from "../autoTranslateNightcord";
-import { React, useState, useEffect, useRef, ReactDOM, createRoot } from "@webpack/common";
+import { React, useState, useEffect, useRef, createRoot } from "@webpack/common";
 import { findByPropsLazy } from "@webpack";
 import { getGroqKey } from "../nightcordAI/groqManager";
 
@@ -49,8 +49,6 @@ function mountOverlay() {
         if (createRoot) {
             overlayRoot = createRoot(overlayContainer);
             overlayRoot.render(<WordBombOverlay />);
-        } else if (ReactDOM?.render) {
-            ReactDOM.render(<WordBombOverlay />, overlayContainer);
         } else {
             console.error("[WordBomb] Aucun renderer React disponible");
         }

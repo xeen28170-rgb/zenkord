@@ -48,6 +48,8 @@
 // ─── Equicord preload avec contextBridge ─────────────────────────────────────
 "use strict";
 const { ipcRenderer, contextBridge, webFrame } = require("electron");
+const path = require("path");
+const fs = require("fs");
 
 function r(e, ...o) { return ipcRenderer.invoke(e, ...o); }
 function T(e, ...o) { return ipcRenderer.sendSync(e, ...o); }

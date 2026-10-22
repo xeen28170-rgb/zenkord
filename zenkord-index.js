@@ -10,7 +10,7 @@ const zenkordData = path.join(app.getPath("appData"), "Zenkord");
 app.setPath("userData", zenkordData);
 
 // AppUserModelId unique — Windows reconnaît Zenkord comme app séparée de Discord
-app.setAppUserModelId("com.squirrel.Discord.Discord");
+app.setAppUserModelId("com.zenkord.app");
 
 // Flags Chromium utiles uniquement (suppression des flags qui nuisent au démarrage :
 // process-per-site, renderer-process-limit, enable-low-end-device-mode forçaient

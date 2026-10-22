@@ -43,7 +43,7 @@ const settings = definePluginSettings({
         type: OptionType.SELECT,
         description: "Transcription engine",
         options: [
-            { label: "Groq Cloud (fast, requires API key)", value: "groq", default: true },
+            { label: "Groq Cloud (fast, requires API key, your audio is sent to Groq)", value: "groq", default: true },
             { label: "Local (Transformers.js, quasi-real-time)", value: "local" },
             { label: "Custom API (OpenAI-compatible)", value: "custom" },
         ],

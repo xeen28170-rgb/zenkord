@@ -10,10 +10,11 @@ import definePlugin from "@utils/types";
 import { FluxDispatcher, SnowflakeUtils, UserStore } from "@webpack/common";
 
 const DEFAULT_DELAY_SECONDS = 0.5;
+const MAX_DELAY_SECONDS = 60;
 
 export default definePlugin({
     name: "Impersonate",
-    description: "Locally simulates a message sent by any user via the /impersonate command. Only visible to you.",
+    description: "Locally simulates a message sent by any user via the /impersonate command. Only visible to you. Warning: do not use it to create fake screenshots intended to mislead others.",
     authors: [Devs.BigDuck],
     dependencies: ["CommandsAPI"],
 
@@ -44,7 +45,7 @@ export default definePlugin({
                 {
                     type: ApplicationCommandOptionType.INTEGER,
                     name: "delay",
-                    description: "Delay before the impersonated message appears (in seconds).",
+                    description: "Delay before the impersonated message appears (in seconds, 0 to 60).",
                     required: false
                 }
             ],
@@ -53,10 +54,15 @@ export default definePlugin({
                 if (!user) return sendBotMessage(ctx.channel.id, { content: "User not found." });
 
                 const channelId = findOption(args, "channel", ctx.channel.id);
-                const delay = findOption<number>(args, "delay");
                 const content = findOption(args, "message", "");
 
-                if (delay) FluxDispatcher.dispatch({ type: "TYPING_START", channelId, userId: user.id });
+                const rawDelay = findOption<number>(args, "delay");
+                const delay = typeof rawDelay === "number" && Number.isFinite(rawDelay)
+                    ? Math.min(Math.max(rawDelay, 0), MAX_DELAY_SECONDS)
+                    : DEFAULT_DELAY_SECONDS;
+
+                // Toujours afficher l'indicateur "en train d'écrire" pendant l'attente
+                FluxDispatcher.dispatch({ type: "TYPING_START", channelId, userId: user.id });
 
                 setTimeout(() => {
                     const id = SnowflakeUtils.fromTimestamp(Date.now());
@@ -97,7 +103,7 @@ export default definePlugin({
                             }
                         }
                     });
-                }, (delay ?? DEFAULT_DELAY_SECONDS) * 1000);
+                }, delay * 1000);
             }
         }
     ]

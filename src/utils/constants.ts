@@ -690,6 +690,14 @@ export const Devs = /* #__PURE__*/ Object.freeze({
         name: "ThaUnknown",
         id: 0n
     },
+    creations: {
+        name: "creations",
+        id: 209830981060788225n
+    },
+    kaxtusik: {
+        name: "kaxtusik",
+        id: 549599621056561152n
+    },
 } satisfies Record<string, Dev>);
 
 export const EquicordDevs = Object.freeze({
@@ -1378,6 +1386,22 @@ export const EquicordDevs = Object.freeze({
     k304: {
         name: "k304",
         id: 0n
+    },
+    Miguelki: {
+        name: "Miguelki",
+        id: 523415130751500298n
+    },
+    benjas333: {
+        name: "benjas333",
+        id: 456577284464443394n,
+    },
+    Rockykln: {
+        name: "Rockykln",
+        id: 722068753617125466n
+    },
+    penguinwokrs: {
+        name: "penguinwokrs",
+        id: 385266832136863746n
     },
 } satisfies Record<string, Dev>);
 

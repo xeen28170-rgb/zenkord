@@ -1860,7 +1860,7 @@ function showToast(message: string, type: ToastKind) {
 }
 
 function createPluginKeywords(plugin: Plugin): string[] {
-    const base = [plugin.name.toLowerCase(), "plugin"];
+    const base = [(plugin.name ?? "").toLowerCase(), "plugin"];
     if (plugin.description) {
         base.push(...plugin.description.toLowerCase().split(/\s+/));
     }
@@ -2289,6 +2289,7 @@ function registerMentionsProvider() {
 
 function registerPluginToggleCommands() {
     for (const plugin of Object.values(plugins)) {
+        if (!plugin?.name) continue;
         refreshPluginToggleCommand(plugin);
     }
 
@@ -2314,6 +2315,7 @@ function registerPluginToggleCommands() {
 
 function registerPluginSettingsCommands() {
     for (const plugin of Object.values(plugins)) {
+        if (!plugin?.name) continue;
         const keywords = createPluginKeywords(plugin);
         registerCommand({
             id: `settings-plugin-${plugin.name.toLowerCase()}`,

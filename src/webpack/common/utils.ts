@@ -150,7 +150,8 @@ export const Toasts = {
 /**
  * Show a simple toast. If you need more options, use Toasts.show manually
  */
-export function showToast(message: string, type = ToastType.MESSAGE, options?: ToastOptions) {
+export function showToast(message: string | t.ToastData, type = ToastType.MESSAGE, options?: ToastOptions) {
+    if (typeof message !== "string") return DiscordToaster(message);
     Toasts.show(Toasts.create(message, type, options));
 }
 

@@ -122,7 +122,7 @@ export default definePlugin({
                     replace: "$self.renderWrapper(__state,$&)"
                 },
                 {
-                    match: /(?<=#{intl::CHECKPOINT_2025}.{50,100}?)\i>0&&\(.{200,250}?\}\)\]\}\)/,
+                    match: /(?<=compact:\i\}\),)\i>0&&\(.{200,250}?\}\)\]\}\)/,
                     replace: "$self.renderForwardPicker()"
                 },
                 {
@@ -151,8 +151,8 @@ export default definePlugin({
             find: ".getChannelHistory(),",
             predicate: () => settings.store.selfForward,
             replacement: {
-                match: /\i.id\]/,
-                replace: "]"
+                match: /\[\i\.id\]/,
+                replace: "[]"
             }
         }
     ],

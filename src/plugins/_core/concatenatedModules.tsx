@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -19,14 +19,18 @@ export default definePlugin({
 
     patches: [
         {
-            find: "AngleBracketsIcon",
+            find: ".web.tsx`",
             replacement: {
-                match: /\i\.\i\((\i)\),\i\.\i\(\i,\{AIcon/,
-                replace: "$self.iconsModule($1),$&"
+                match: /function \i\(\i\)\{let \i,\{badgeIcon:(?=.{0,400}\?\?=(\i\(\d+\));let \i=`\.\/\$\{\i\}\.web\.tsx`)/,
+                replace: "$self.loadIcons($1);$&"
             }
         }
     ],
-    iconsModule(value: IconsDef) {
+    async loadIcons(load: ((path: string) => Promise<IconsDef>) & { keys(): string[]; }) {
+        const icons = await Promise.all(load.keys().map(load));
+        this.setIconsModule(Object.assign({}, ...icons));
+    },
+    setIconsModule(value: IconsDef) {
         iconsModule = value;
     },
 });

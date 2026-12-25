@@ -89,6 +89,8 @@ export let QuestStore: t.QuestStore;
 export let PendingReplyStore: t.PendingReplyStore;
 export let ExperimentStore: GenericStore;
 export let UserAffinitiesStore: GenericStore;
+export let ExpandedGuildFolderStore: t.ExpandedGuildFolderStore;
+export let GuildAvailabilityStore: t.GuildAvailabilityStore;
 
 /**
  * Discord initialises this hook lazily: before its own components need it, the
@@ -183,6 +185,8 @@ waitForStore("ExperimentStore", m => ExperimentStore = m);
 waitForStore("QuestStore", m => QuestStore = m);
 waitForStore("UserAffinitiesV2Store", m => UserAffinitiesStore = m);
 waitForStore("ThemeStore", m => {
+waitForStore("ExpandedGuildFolderStore", m => ExpandedGuildFolderStore = m);
+waitForStore("GuildAvailabilityStore", m => GuildAvailabilityStore = m);
     ThemeStore = m;
     import("@api/Themes").then(({ initQuickCssThemeStore }) => initQuickCssThemeStore(m));
 });

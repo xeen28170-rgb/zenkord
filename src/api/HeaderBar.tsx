@@ -637,8 +637,7 @@ export function _addHeaderBarButtons() {
                 -webkit-app-region: no-drag;
                 position: fixed;
                 top: 3px;
-                left: 50%;
-                transform: translateX(-50%);
+                left: 8px;
                 z-index: 10010;
                 height: 28px;
                 display: flex;

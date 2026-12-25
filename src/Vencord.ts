@@ -389,7 +389,7 @@ document.addEventListener("DOMContentLoaded", () => {
         createAndAppendStyle("zenkord-titlebar-position", coreStyleRootNode).textContent = `
             body:not(.zenkord-stealth):not(.zenkord-compact) [class*="title_c38"] {
                 position: absolute !important;
-                left: 90px !important;
+                left: 130px !important;
                 right: auto !important;
                 top: 50% !important;
                 transform: translateY(-50%) !important;

@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { cl } from "@equicordplugins/songSpotlight.desktop/lib/utils";
-import { AppleMusicIcon, SoundcloudIcon, SpotifyIcon, TidalIcon } from "@equicordplugins/songSpotlight.desktop/ui/common";
+import { cl } from "@zenkordplugins/songSpotlight.desktop/lib/utils";
+import { AppleMusicIcon, SoundcloudIcon, SpotifyIcon, TidalIcon } from "@zenkordplugins/songSpotlight.desktop/ui/common";
 import { getServiceLabel } from "@song-spotlight/api/util";
 import { Tooltip, useMemo } from "@webpack/common";
 import { JSX } from "react";

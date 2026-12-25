@@ -6,7 +6,7 @@
 
 import "./style.css";
 
-import { ButtonAction } from "@equicordplugins/keyboardNavigation/commands";
+import { ButtonAction } from "@zenkordplugins/keyboardNavigation/commands";
 import { classNameFactory } from "@utils/css";
 import { ModalSize } from "@utils/modal";
 import { RenderModalProps } from "@vencord/discord-types";

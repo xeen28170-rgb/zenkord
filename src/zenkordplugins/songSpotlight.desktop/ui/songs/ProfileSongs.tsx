@@ -8,18 +8,18 @@ import { BaseText } from "@components/BaseText";
 import { Flex } from "@components/Flex";
 import { LinkIcon, PencilIcon } from "@components/Icons";
 import { Link } from "@components/Link";
-import { listData } from "@equicordplugins/songSpotlight.desktop/lib/api";
-import { useAuthorizationStore } from "@equicordplugins/songSpotlight.desktop/lib/stores/AuthorizationStore";
-import { useSongStore } from "@equicordplugins/songSpotlight.desktop/lib/stores/SongStore";
-import { cl } from "@equicordplugins/songSpotlight.desktop/lib/utils";
-import settings from "@equicordplugins/songSpotlight.desktop/settings";
+import { listData } from "@zenkordplugins/songSpotlight.desktop/lib/api";
+import { useAuthorizationStore } from "@zenkordplugins/songSpotlight.desktop/lib/stores/AuthorizationStore";
+import { useSongStore } from "@zenkordplugins/songSpotlight.desktop/lib/stores/SongStore";
+import { cl } from "@zenkordplugins/songSpotlight.desktop/lib/utils";
+import settings from "@zenkordplugins/songSpotlight.desktop/settings";
 import {
     CardClasses,
     MoreHorizontalIcon,
     OverlayClasses,
     Spinner,
-} from "@equicordplugins/songSpotlight.desktop/ui/common";
-import { openSettingsModal } from "@equicordplugins/songSpotlight.desktop/ui/settings";
+} from "@zenkordplugins/songSpotlight.desktop/ui/common";
+import { openSettingsModal } from "@zenkordplugins/songSpotlight.desktop/ui/settings";
 import { sid } from "@song-spotlight/api/util";
 import { copyWithToast } from "@utils/discord";
 import { classes } from "@utils/index";

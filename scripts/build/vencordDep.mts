@@ -34,5 +34,5 @@ export default globalExternalsWithRegExp({
             type: "cjs"
         };
     },
-    modulePathFilter: /^@[Yy]ou[Cc]ord\/types.+$/
+    modulePathFilter: /^@(?:[Yy]ou[Cc]ord|Zenkord)\/types.+$/
 });

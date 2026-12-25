@@ -204,15 +204,14 @@ define(Function.prototype, "m", {
 
             // Overwrite Webpack's defineExports function to define the export descriptors configurable.
             // This is needed so we can later blacklist specific exports from Webpack search by making them non-enumerable
-            this.d = function (exports, definition) {
-                for (const key in definition) {
-                    if (Object.hasOwn(definition, key) && !Object.hasOwn(exports, key)) {
-                        Object.defineProperty(exports, key, {
-                            enumerable: true,
-                            configurable: true,
-                            get: definition[key],
-                        });
-                    }
+            const originalDefineExports = this.d;
+            this.d = function (...args) {
+                // Preserve Discord's own export semantics across runtime versions,
+                // then make the resulting properties configurable for blacklist patches.
+                originalDefineExports.apply(this, args);
+                const exports = args[0];
+                for (const key of Reflect.ownKeys(exports)) {
+                    Reflect.defineProperty(exports, key, { configurable: true });
                 }
             };
         };

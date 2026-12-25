@@ -6,7 +6,7 @@
 
 import "./style.css";
 
-import { actions } from "@equicordplugins/keyboardNavigation/commands";
+import { actions } from "@zenkordplugins/keyboardNavigation/commands";
 import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
 import { ModalSize } from "@utils/modal";

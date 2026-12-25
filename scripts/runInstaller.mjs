@@ -357,4 +357,6 @@ if (injectedCount > 0) {
     launchInjectedDiscord();
 } else {
     console.log("\n\x1b[33m[Zenkord] No new injections performed. Discord may already be injected.\x1b[0m");
+    console.log("[Zenkord] Launching Discord with the existing Zenkord installation...");
+    launchInjectedDiscord();
 }

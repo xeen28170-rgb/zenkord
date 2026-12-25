@@ -29,27 +29,11 @@ export default definePlugin({
 
     patches: [
         {
-            // fetchApplications (plural): swallow HTTP errors instead of rethrowing
-            find: "APPLICATIONS_FETCH_FAIL",
-            replacement: {
-                match: /catch\((\i)\)\{throw 429!==\i\.status&&(\i\.h\.dispatch\(\{type:"APPLICATIONS_FETCH_FAIL"(?:,[^}]*?)\}),\i\}\)/,
-                replace: "catch($1){$2}",
-            },
-        },
-        {
             // fetchApplication (singular): same treatment
-            find: "APPLICATION_FETCH_FAIL",
+            find: /throw \i\.\i\.dispatch\(\{type:"APPLICATION_FETCH_FAIL"/,
             replacement: {
-                match: /catch\((\i)\)\{throw (\i\.h\.dispatch\(\{type:"APPLICATION_FETCH_FAIL"(?:,[^}]*?)\}),\i\}\)/,
+                match: /catch\((\i)\)\{throw (\i\.h\.dispatch\(\{type:"APPLICATION_FETCH_FAIL"[^}]*\}\)),\i\}/,
                 replace: "catch($1){$2}",
-            },
-        },
-        {
-            // HTTP request builder: don't crash when the request object lacks .query
-            find: "X-Context-Properties",
-            replacement: {
-                match: /l\.query\(e\)/,
-                replace: "\"function\"==typeof l.query&&l.query(e)",
             },
         },
     ],

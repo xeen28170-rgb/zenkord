@@ -847,25 +847,11 @@ export default definePlugin({
 
     patches: [
         {
-            // Patch 1 : Remplace la page Boutique (Shop) par notre panneau ZenkordAI
-            find: "CollectiblesShop",
-            replacement: [
-                {
-                    // Variante A : CollectiblesShop:function(){...} ou CollectiblesShop:SomeVar
-                    match: /CollectiblesShop\s*:\s*(\i)/,
-                    replace: "CollectiblesShop:()=>$self.renderPanel()",
-                },
-                {
-                    // Variante B : CollectiblesShop:()=>someVar
-                    match: /CollectiblesShop\s*:\s*\(\)\s*=>\s*(\i)/,
-                    replace: "CollectiblesShop:()=>$self.renderPanel()",
-                },
-                {
-                    // Variante C : import/require de CollectiblesShop comme prop React
-                    match: /([{,])CollectiblesShop:(\i)([,}])/,
-                    replace: "$1CollectiblesShop:()=>$self.renderPanel()$3",
-                },
-            ]
+            find: "COLLECTIBLES_SHOP],render:",
+            replacement: {
+                match: /(COLLECTIBLES_SHOP\],render:)\i/,
+                replace: "$1()=>$self.renderPanel()"
+            }
         },
         {
             // Patch 2 : Injecter le bouton ZenkordAI dans la barre latérale DM (Ancien système réactivé avec correctif de version)
@@ -873,7 +859,7 @@ export default definePlugin({
             replacement: {
                 // On cible l'injection du bouton Boutique (Shop) dans le composant Sidebar
                 // Le match $1 capture l'expression de sélection (selected: ...)
-                match: /\(0,\i\.jsx\)\(\i\.\i,\{selected:(\i===\i\.BVt\.COLLECTIBLES_SHOP).{0,400}?\},"discord-shop"\)/,
+                match: /\(0,\i\.jsx\)\(\i(?:\.\i)?,\{selected:(\i\.startsWith\(\i\.\i\.COLLECTIBLES_SHOP\)|\i===\i\.\i\.COLLECTIBLES_SHOP).{0,400}?\},"discord-shop"\)/,
                 replace: "$self.renderNavButton($1)"
             }
         },

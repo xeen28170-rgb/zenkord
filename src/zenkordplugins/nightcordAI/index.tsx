@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -12,21 +12,19 @@ import { definePluginSettings } from "@api/Settings";
 import { LinkButton } from "@components/Button";
 import { Card } from "@components/Card";
 import { Heading } from "@components/Heading";
-import { Margins } from "@utils/margins";
 import { Paragraph } from "@components/Paragraph";
+import { iconsModule } from "@plugins/_core/concatenatedModules";
 import { showApiKeyWarning } from "@utils/apiKeyWarning";
+import { Margins } from "@utils/margins";
 import { ModalCloseButton,ModalRoot, openModal } from "@utils/modal";
 import definePlugin, { OptionType } from "@utils/types";
 import { findByPropsLazy } from "@webpack";
-import { iconsModule } from "@plugins/_core/concatenatedModules";
-import { ChannelStore, FluxDispatcher, IconUtils, Menu,React, ReactDOM, RelationshipStore, RestAPI, useEffect, useRef, UserStore, useState } from "@webpack/common";
+import { ChannelStore, FluxDispatcher, IconUtils, Menu,React, RelationshipStore, useEffect, useRef, UserStore, useState } from "@webpack/common";
+
 import { t } from "../autoTranslateNightcord";
-
-import { getGroqKey, groqChat, setGroqKey, registerSettingsFallback } from "./groqManager";
-
+import { getGroqKey, groqChat, registerSettingsFallback,setGroqKey } from "./groqManager";
 
 registerSettingsFallback(() => settings.store.apiKey ?? "");
-
 
 // ── Settings ───────────────────────────────────────────────────────────────────
 
@@ -795,21 +793,11 @@ export default definePlugin({
     patches: [
         {
             // Patch 1 : Remplace la page Boutique (Shop) par notre panneau ZenkordAI
-            find: "CollectiblesShop",
-            replacement: [
-                {
-                    match: /CollectiblesShop\s*:\s*(\i)/,
-                    replace: "CollectiblesShop:()=>$self.renderPanel()",
-                },
-                {
-                    match: /CollectiblesShop\s*:\s*\(\)\s*=>\s*(\i)/,
-                    replace: "CollectiblesShop:()=>$self.renderPanel()",
-                },
-                {
-                    match: /([{,])CollectiblesShop:(\i)([,}])/,
-                    replace: "$1CollectiblesShop:()=>$self.renderPanel()$3",
-                },
-            ]
+            find: "COLLECTIBLES_SHOP],render:",
+            replacement: {
+                match: /(COLLECTIBLES_SHOP\],render:)\i/,
+                replace: "$1()=>$self.renderPanel()"
+            }
         }
     ],
 
@@ -837,7 +825,7 @@ export default definePlugin({
 
                 // 1. Text element : cibler directement le conteneur feuille de texte
                 let nameEl = shopLink.querySelector<HTMLElement>('div[class*="name__"]:not([class*="nameAndDecorators"])')
-                    ?? shopLink.querySelector<HTMLElement>('.name__20a53');
+                    ?? shopLink.querySelector<HTMLElement>(".name__20a53");
 
                 if (!nameEl) {
                     const textCandidates = Array.from(shopLink.querySelectorAll<HTMLElement>("div"));
@@ -869,12 +857,12 @@ export default definePlugin({
                     svgEl.setAttribute("width", "20");
                     svgEl.setAttribute("height", "20");
                     svgEl.setAttribute("fill", "none");
-                    svgEl.innerHTML = `<path fill="currentColor" d="M7.89 13.46a1 1 0 0 1-1.78-.9L7 13l-.9-.45.01-.01.01-.02a2.24 2.24 0 0 1 .14-.23c.1-.14.23-.31.4-.5.37-.36.98-.79 1.84-.79.86 0 1.47.43 1.83.8a3.28 3.28 0 0 1 .55.72v.02h.01v.01L10 13l.9-.45a1 1 0 0 1-1.79.9 1.28 1.28 0 0 0-.19-.25c-.14-.13-.28-.2-.42-.2-.14 0-.28.07-.42.2a1.28 1.28 0 0 0-.19.25ZM13.55 13.9a1 1 0 0 0 1.34-.44c0-.02.02-.04.04-.06.03-.05.08-.13.15-.2.14-.13.28-.2.42-.2.14 0 .28.07.42.2a1.28 1.28 0 0 1 .19.25 1 1 0 0 0 1.78-.9L17 13l-.9-.45-.01-.01-.01-.02a2.1 2.1 0 0 0-.14-.23 3.28 3.28 0 0 0-.4-.5c-.37-.36-.98-.79-1.84-.79-.86 0-1.47.43-1.83.8a3.28 3.28 0 0 0-.55.72v.02h-.01v.01L14 13l-.9-.45a1 1 0 0 0 .45 1.34Z"/><path fill="currentColor" fill-rule="evenodd" d="M12 21c5.52 0 10-1.86 10-6 0-5.59-2.8-10.07-4.26-11.67a1 1 0 1 0-1.48 1.34 14.8 14.8 0 0 1 2.35 3.86A10.23 10.23 0 0 0 12 6C9.47 6 7.15 7.02 5.4 8.53a14.8 14.8 0 0 1 2.34-3.86 1 1 0 1 0-1.48-1.34A18.65 18.65 0 0 0 2 15c0 4.14 4.48 6 10 6Zm0-12c3.87 0 7 2 7 4.2S15.87 17 12 17s-7-1.6-7-3.8C5 11 8.13 9 12 9Z" clip-rule="evenodd"/>`;
+                    svgEl.innerHTML = "<path fill=\"currentColor\" d=\"M7.89 13.46a1 1 0 0 1-1.78-.9L7 13l-.9-.45.01-.01.01-.02a2.24 2.24 0 0 1 .14-.23c.1-.14.23-.31.4-.5.37-.36.98-.79 1.84-.79.86 0 1.47.43 1.83.8a3.28 3.28 0 0 1 .55.72v.02h.01v.01L10 13l.9-.45a1 1 0 0 1-1.79.9 1.28 1.28 0 0 0-.19-.25c-.14-.13-.28-.2-.42-.2-.14 0-.28.07-.42.2a1.28 1.28 0 0 0-.19.25ZM13.55 13.9a1 1 0 0 0 1.34-.44c0-.02.02-.04.04-.06.03-.05.08-.13.15-.2.14-.13.28-.2.42-.2.14 0 .28.07.42.2a1.28 1.28 0 0 1 .19.25 1 1 0 0 0 1.78-.9L17 13l-.9-.45-.01-.01-.01-.02a2.1 2.1 0 0 0-.14-.23 3.28 3.28 0 0 0-.4-.5c-.37-.36-.98-.79-1.84-.79-.86 0-1.47.43-1.83.8a3.28 3.28 0 0 0-.55.72v.02h-.01v.01L14 13l-.9-.45a1 1 0 0 0 .45 1.34Z\"/><path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M12 21c5.52 0 10-1.86 10-6 0-5.59-2.8-10.07-4.26-11.67a1 1 0 1 0-1.48 1.34 14.8 14.8 0 0 1 2.35 3.86A10.23 10.23 0 0 0 12 6C9.47 6 7.15 7.02 5.4 8.53a14.8 14.8 0 0 1 2.34-3.86 1 1 0 1 0-1.48-1.34A18.65 18.65 0 0 0 2 15c0 4.14 4.48 6 10 6Zm0-12c3.87 0 7 2 7 4.2S15.87 17 12 17s-7-1.6-7-3.8C5 11 8.13 9 12 9Z\" clip-rule=\"evenodd\"/>";
                 }
 
                 // 3. Badge : changer le label "new" en "AI"
                 const badgeLabel = shopLink.querySelector<HTMLElement>('[class*="label_"]')
-                    ?? shopLink.querySelector<HTMLElement>('.label_c2b88c')
+                    ?? shopLink.querySelector<HTMLElement>(".label_c2b88c")
                     ?? shopLink.querySelector<HTMLElement>('[class*="badge"] span');
                 if (badgeLabel) {
                     badgeLabel.textContent = "AI";

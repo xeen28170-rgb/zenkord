@@ -826,6 +826,7 @@ function DynamicIsland({ onlySoundCord }: { onlySoundCord?: boolean }) {
 export function DynamicIslandPortal({ onlySoundCord }: { onlySoundCord?: boolean }) {
     const owner = useRef(Symbol()).current;
     const [, forceUpdate] = useState(0);
+    const createPortal = ReactDOM?.createPortal;
 
     useEffect(() => {
         const syncPortal = () => {
@@ -843,8 +844,22 @@ export function DynamicIslandPortal({ onlySoundCord }: { onlySoundCord?: boolean
         };
     }, [owner]);
 
-    return runtime.activeModule === portalModule && runtime.owner === owner
-        ? ReactDOM.createPortal(<DynamicIsland onlySoundCord={onlySoundCord} />, document.body)
+    // ReactDOM is loaded from a lazy chunk: wait for it instead of crashing the
+    // title bar on the very first render.
+    useEffect(() => {
+        if (typeof (ReactDOM as any)?.createPortal === "function") return;
+
+        const interval = setInterval(() => {
+            if (typeof (ReactDOM as any)?.createPortal === "function") {
+                clearInterval(interval);
+                forceUpdate(value => value + 1);
+            }
+        }, 250);
+        return () => clearInterval(interval);
+    }, []);
+
+    return runtime.activeModule === portalModule && runtime.owner === owner && typeof createPortal === "function"
+        ? createPortal(<DynamicIsland onlySoundCord={onlySoundCord} />, document.body)
         : null;
 }
 

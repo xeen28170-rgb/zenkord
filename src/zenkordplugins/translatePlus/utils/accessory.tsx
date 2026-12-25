@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { languages } from "@equicordplugins/translatePlus/misc/languages";
-import { cl, Translation } from "@equicordplugins/translatePlus/misc/types";
+import { languages } from "@zenkordplugins/translatePlus/misc/languages";
+import { cl, Translation } from "@zenkordplugins/translatePlus/misc/types";
 import { Message } from "@vencord/discord-types";
 import { Parser, useEffect, useState } from "@webpack/common";
 

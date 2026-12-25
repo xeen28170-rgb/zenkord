@@ -65,7 +65,7 @@ export const EXTENSIONS_CATALOG: ExtensionDefinition[] = [
         commandId: "extension-random-voice-join",
         commandLabel: "Join Random Voice",
         commandDescription: "Run the extension command from this detail page.",
-        sourcePath: "src/equicordplugins/randomVoice",
+        sourcePath: "src/plugins/randomVoice",
         tags: [TAG_PLUGINS, TAG_UTILITY],
         keywords: ["extension", "plugin", "random", "voice", "join", "channel", "vc"]
     },
@@ -89,7 +89,7 @@ export const EXTENSIONS_CATALOG: ExtensionDefinition[] = [
         commandId: "extension-scheduled-messages-open",
         commandLabel: "Open Scheduled Messages",
         commandDescription: "Open the ScheduledMessages modal.",
-        sourcePath: "src/equicordplugins/scheduledMessages",
+        sourcePath: "src/plugins/scheduledMessages",
         tags: [TAG_PLUGINS, TAG_UTILITY],
         keywords: ["extension", "plugin", "schedule", "message", "queue", "remind", "delay"]
     },
@@ -101,7 +101,7 @@ export const EXTENSIONS_CATALOG: ExtensionDefinition[] = [
         commandId: "extension-theme-library-open",
         commandLabel: "Open Theme Library",
         commandDescription: "Open the ThemeLibrary settings page.",
-        sourcePath: "src/equicordplugins/themeLibrary",
+        sourcePath: "src/zenkordplugins/themeLibrary",
         tags: [TAG_PLUGINS, TAG_UTILITY],
         keywords: ["extension", "plugin", "theme", "library", "themes", "settings"]
     }

@@ -5,7 +5,7 @@
  */
 
 // Les patches HeaderBarAPI sont dans src/plugins/_api/headerBar.ts
-// Ce fichier existe uniquement pour satisfaire le système de build d'equicordplugins/_api
+// Stub conservé pour garder le nom de plugin HeaderBarAPIEquicord dans les réglages existants
 
 import { Devs } from "@utils/constants";
 import definePlugin from "@utils/types";

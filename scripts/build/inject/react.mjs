@@ -17,5 +17,43 @@
 */
 
 export const VencordFragment = /* #__PURE__*/ Symbol.for("react.fragment");
-export let VencordCreateElement =
-    (...args) => (VencordCreateElement = Vencord.Webpack.Common.React.createElement)(...args);
+
+// Même symbole que le runtime JSX embarqué par Discord (React 19).
+const REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
+
+function createElementWithoutReact(type, props, ...children) {
+    const key = props != null && props.key !== undefined ? String(props.key) : null;
+
+    const newProps = {};
+    if (props != null) {
+        for (const prop in props) {
+            if (prop !== "key") newProps[prop] = props[prop];
+        }
+    }
+
+    if (children.length === 1) newProps.children = children[0];
+    else if (children.length > 1) newProps.children = children;
+
+    return {
+        $$typeof: REACT_ELEMENT_TYPE,
+        type,
+        key,
+        ref: props?.ref ?? null,
+        props: newProps,
+        _owner: null
+    };
+}
+
+export let VencordCreateElement = (...args) => {
+    // Ne mémorise createElement que s'il est valide : si le tout premier appel arrive
+    // avant que React soit résolu, on ne casse pas définitivement la fonction JSX.
+    const createElement = Vencord.Webpack?.Common?.React?.createElement;
+    if (typeof createElement === "function") {
+        VencordCreateElement = createElement;
+        return createElement(...args);
+    }
+
+    // React n'est pas encore résolu : on produit quand même un élément React
+    // valide pour que le premier rendu de la barre de titre ne plante pas.
+    return createElementWithoutReact(...args);
+};

@@ -5,23 +5,21 @@
  */
 
 import definePlugin from "@utils/types";
-import { findByPropsLazy } from "@webpack";
-import { FluxDispatcher } from "@webpack/common";
-
-const MediaEngineStore = findByPropsLazy("getMediaEngine");
+import { FluxDispatcher, MediaEngineStore } from "@webpack/common";
 
 function fixEngine() {
     try {
+        // The store is created lazily by Discord, so it may legitimately not be
+        // available yet when this runs (e.g. before the first voice connection).
+        if (typeof (MediaEngineStore as any)?.getMediaEngine !== "function") return;
+
         const engine = MediaEngineStore.getMediaEngine();
-        if (engine) {
-            if (typeof engine.reconfigure === "function") {
-                console.log("[FixScreenshare] Forcing media engine reconfiguration...");
-                engine.reconfigure();
-            }
-            // Some versions use setVideoCapturerSource for initialization
-            if (typeof engine.setVideoCapturerSource === "function") {
-                console.log("[FixScreenshare] Media Engine capturer ready.");
-            }
+        if (!engine) return;
+
+        // Some Discord builds expose a reconfiguration hook; use it when present.
+        if (typeof (engine as any).reconfigure === "function") {
+            console.log("[FixScreenshare] Forcing media engine reconfiguration...");
+            (engine as any).reconfigure();
         }
     } catch (e) {
         console.error("[FixScreenshare] Error during engine fix:", e);

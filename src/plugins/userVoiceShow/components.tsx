@@ -127,13 +127,14 @@ const clickTimers = new Map<string, any>();
 export const VoiceChannelIndicator = ErrorBoundary.wrap(({ userId, isProfile, isActionButton, shouldHighlight }: VoiceChannelIndicatorProps) => {
     const channelId = useStateFromStores([VoiceStateStore], () => VoiceStateStore.getVoiceStateForUser(userId)?.channelId);
 
-    const { isMuted, isDeaf } = useStateFromStores([VoiceStateStore], () => {
+    const voiceStatus = useStateFromStores([VoiceStateStore], () => {
         const voiceState = VoiceStateStore.getVoiceStateForUser(userId);
         return {
             isMuted: voiceState?.mute || voiceState?.selfMute || false,
             isDeaf: voiceState?.deaf || voiceState?.selfDeaf || false
         };
-    });
+    }) ?? { isMuted: false, isDeaf: false };
+    const { isMuted, isDeaf } = voiceStatus;
 
     const channel = channelId == null ? undefined : ChannelStore.getChannel(channelId);
     if (channel == null) return null;

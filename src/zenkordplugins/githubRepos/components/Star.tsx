@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { IconProps } from "@zenkordplugins/githubRepos/types";
 import { React } from "@webpack/common";
+import { IconProps } from "@zenkordplugins/githubRepos/types";
 
 export function Star({ className, width = 16, height = 16 }: IconProps) {
     return (

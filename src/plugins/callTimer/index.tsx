@@ -12,7 +12,7 @@ import { Paragraph } from "@components/Paragraph";
 import { Devs, EquicordDevs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { useFixedTimer, useTimer } from "@utils/react";
-import { formatDuration, formatDurationMs } from "@utils/text";
+import { formatDurationMs } from "@utils/text";
 import definePlugin, { OptionType } from "@utils/types";
 import type { Channel, PassiveUpdateState, User, VoiceState } from "@vencord/discord-types";
 import { FluxDispatcher, GuildStore, React, UserStore, useStateFromStores, VoiceStateStore } from "@webpack/common";

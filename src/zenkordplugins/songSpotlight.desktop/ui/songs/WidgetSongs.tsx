@@ -7,16 +7,16 @@
 import { BaseText } from "@components/BaseText";
 import { Button } from "@components/Button";
 import { Flex } from "@components/Flex";
+import { sid } from "@song-spotlight/api/util";
+import { classes } from "@utils/misc";
+import { User } from "@vencord/discord-types";
+import { React, ScrollerThin, useEffect, UserStore, useState } from "@webpack/common";
 import { listData } from "@zenkordplugins/songSpotlight.desktop/lib/api";
 import { useAuthorizationStore } from "@zenkordplugins/songSpotlight.desktop/lib/stores/AuthorizationStore";
 import { useSongStore } from "@zenkordplugins/songSpotlight.desktop/lib/stores/SongStore";
 import { cl } from "@zenkordplugins/songSpotlight.desktop/lib/utils";
 import { Spinner, WidgetClasses } from "@zenkordplugins/songSpotlight.desktop/ui/common";
 import { openSettingsModal } from "@zenkordplugins/songSpotlight.desktop/ui/settings";
-import { sid } from "@song-spotlight/api/util";
-import { classes } from "@utils/misc";
-import { User } from "@vencord/discord-types";
-import { React, ScrollerThin, useEffect, UserStore, useState } from "@webpack/common";
 import { JSX } from "react";
 
 import Song from ".";

@@ -8,6 +8,12 @@ import { BaseText } from "@components/BaseText";
 import { Button } from "@components/Button";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Flex } from "@components/Flex";
+import { UserData, UserDataSchema } from "@song-spotlight/api/structs";
+import { sid } from "@song-spotlight/api/util";
+import { readClipboard } from "@utils/clipboard";
+import { copyWithToast } from "@utils/discord";
+import { RenderModalProps } from "@vencord/discord-types";
+import { Alerts, Modal,openModal, Parser, showToast, Toasts, useCallback, useEffect, useMemo, useRef, useState } from "@webpack/common";
 import { apiConstants, deleteData, getData, saveData } from "@zenkordplugins/songSpotlight.desktop/lib/api";
 import { presentOAuth2Modal } from "@zenkordplugins/songSpotlight.desktop/lib/oauth2";
 import { useAuthorizationStore } from "@zenkordplugins/songSpotlight.desktop/lib/stores/AuthorizationStore";
@@ -16,12 +22,6 @@ import { cl } from "@zenkordplugins/songSpotlight.desktop/lib/utils";
 import { Native } from "@zenkordplugins/songSpotlight.desktop/service";
 import { Spinner } from "@zenkordplugins/songSpotlight.desktop/ui/common";
 import SongList from "@zenkordplugins/songSpotlight.desktop/ui/settings/SongList";
-import { UserData, UserDataSchema } from "@song-spotlight/api/structs";
-import { sid } from "@song-spotlight/api/util";
-import { readClipboard } from "@utils/clipboard";
-import { copyWithToast } from "@utils/discord";
-import { RenderModalProps } from "@vencord/discord-types";
-import { Alerts, Modal,openModal, Parser, showToast, Toasts, useCallback, useEffect, useMemo, useRef, useState } from "@webpack/common";
 
 interface ImportButtonProps {
     overwrite: boolean;

@@ -6,11 +6,11 @@
 
 import "./style.css";
 
-import { ButtonAction } from "@zenkordplugins/keyboardNavigation/commands";
 import { classNameFactory } from "@utils/css";
 import { ModalSize } from "@utils/modal";
 import { RenderModalProps } from "@vencord/discord-types";
 import { closeAllModals, Modal,openModal, React, TextInput, useEffect, useState } from "@webpack/common";
+import { ButtonAction } from "@zenkordplugins/keyboardNavigation/commands";
 
 import { settings } from "..";
 

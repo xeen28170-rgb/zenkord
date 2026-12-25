@@ -111,10 +111,22 @@ interface ToastsExports {
     popToast(): void;
 }
 
-const ToastsExports = mapMangledModuleLazy(".currentToastMap.has(", {
-    showToast: filters.byCode(".currentToastMap.has("),
-    popToast: filters.byCode(".delete(")
-});
+const DiscordToaster = findByCodeLazy(".currentToastMap.get(", "setState");
+
+const ToastVariants: Record<string, string> = {
+    [ToastType.SUCCESS]: "success",
+    [ToastType.FAILURE]: "critical"
+};
+
+const ToastsExports: ToastsExports = {
+    showToast: (data: ToastData) => DiscordToaster({
+        text: data.message,
+        variant: ToastVariants[data.type] ?? "default",
+        position: data.options?.position === ToastPosition.BOTTOM ? "bottom" : "top",
+        duration: data.options?.duration
+    }),
+    popToast() { }
+};
 
 export function createToast(message: string, type: string, options?: ToastOptions): ToastData {
     return {
@@ -165,7 +177,7 @@ export const NavigationRouter: t.NavigationRouter = mapMangledModuleLazy("transi
     forward: filters.byCode("goForward()"),
 });
 export const ChannelRouter: t.ChannelRouter = mapMangledModuleLazy('"Thread must have a parent ID."', {
-    transitionToChannel: filters.byCode(".preload"),
+    transitionToChannel: filters.byCode(/\.openTextInVoiceIfVoiceChannel|"transitionToChannelFromDirectNavigation"/),
     transitionToThread: filters.byCode('"Thread must have a parent ID."')
 });
 
@@ -191,7 +203,8 @@ export const { zustandPersist } = mapMangledModuleLazy(".onRehydrateStorage)?", 
 
 export const MessageActions = findByPropsLazy("editMessage", "sendMessage");
 export const MessageCache = findByPropsLazy("clearCache", "_channelMessages");
-export const UserProfileActions = findByPropsLazy("openUserProfileModal", "closeUserProfileModal");
+export const openUserProfileModal = findByCodeLazy('type:"USER_PROFILE_MODAL_OPEN"');
+export const UserProfileActions = { openUserProfileModal };
 export const InviteActions = findByPropsLazy("resolveInvite");
 export const ChannelActionCreators = findByPropsLazy("openPrivateChannel");
 
@@ -201,7 +214,7 @@ export const ExpressionPickerStore: t.ExpressionPickerStore = mapMangledModuleLa
     openExpressionPicker: filters.byCode(/setState\({activeView:(?:(?!null)\i),activeViewType:/),
     closeExpressionPicker: filters.byCode("setState({activeView:null"),
     toggleMultiExpressionPicker: filters.byCode(".EMOJI,"),
-    toggleExpressionPicker: filters.byCode(/getState\(\)\.activeView===\i\?\i\(\):\i\(/),
+    toggleExpressionPicker: filters.byCode(/\i\.activeView===\i&&\i\.activeViewType===\i&&/),
     setExpressionPickerView: filters.byCode(/setState\({activeView:\i,lastActiveView:/),
     setSearchQuery: filters.byCode("searchQuery:"),
     useExpressionPickerStore: filters.byCode(/\(\i,\i=\i\)=>/)
@@ -229,7 +242,7 @@ export const DateUtils: t.DateUtils = mapMangledModuleLazy("millisecondsInUnit:"
 export const MessageTypeSets: t.MessageTypeSets = findByPropsLazy("REPLYABLE", "FORWARDABLE");
 
 export const CloudUploader = findLazy(m => m.prototype?.trackUploadFinished);
-export const ChannelActions = findByPropsLazy("selectChannel", "preload");
+export const ChannelActions = findByPropsLazy("selectChannel", "selectVoiceChannel");
 
 // ─── Re-exports for compatibility with Equicord/Vencord plugins ────────────────
 
@@ -237,20 +250,24 @@ export const ChannelActions = findByPropsLazy("selectChannel", "preload");
 export { closeAllModals, closeModal, ModalRoot as Modal, ModalCloseButton,ModalContent, ModalFooter, ModalHeader, ModalRoot, openModal, openModalLazy } from "@utils/modal";
 
 // Actions
-export const VoiceActions = findByPropsLazy("toggleSelfMute", "setChannel");
-export const GuildActions = findByPropsLazy("requestMembersById", "leaveGuild");
+export const VoiceActions = findByPropsLazy("toggleSelfMute");
+export const GuildActions = findByPropsLazy("setServerMute", "setServerDeaf");
 export const PinActions = findByPropsLazy("pinMessage", "unpinMessage");
 
 // Utils
-export const ReadStateUtils = findByPropsLazy("ackMessage", "hasUnread");
-export const ColorUtils = findByPropsLazy("hex2int", "int2hex");
+export const ReadStateUtils = mapMangledModuleLazy('type:"ENABLE_AUTOMATIC_ACK",', {
+    ackChannel: filters.byCode(".isForumLikeChannel(")
+});
+export const ColorUtils = mapMangledModuleLazy("Invalid hex color format", {
+    hexToRgb: filters.byCode(".rgb();return")
+});
 export const ApplicationStreamingStore = findByPropsLazy("getAnyStreamForUser", "getStreamForUser");
 export const ApplicationStreamPreviewStore = findByPropsLazy("getPreviewURL");
-export const fetchApplicationsRPC = findByCodeLazy("APPLICATION_RPC(");
+export const fetchApplicationsRPC = findByCodeLazy('"Invalid Origin"', ".application");
 
 // React DnD hooks
-export const useDrag = findByCodeLazy("useDrag", "DragSourceMonitor");
-export const useDrop = findByCodeLazy("useDrop", "DropTargetMonitor");
+export const useDrag = findByCodeLazy("useDrag::spec.begin was deprecated");
+export const useDrop = findByCodeLazy(".disconnectDropTarget()", ".dropTargetOptions=");
 
 // ConfirmModal component
 export const ConfirmModal = findByCodeLazy('"confirmButtonText"', '"cancelButtonText"');

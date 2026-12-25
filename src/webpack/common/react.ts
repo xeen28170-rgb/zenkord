@@ -17,7 +17,7 @@
 */
 
 import { proxyLazy } from "@utils/lazy";
-import { cache, findByCodeLazy, find, filters } from "@webpack";
+import { cache, filters,find, findByCodeLazy } from "@webpack";
 
 /**
  * Discord's i18n module is a Proxy that returns a function for *every*

@@ -115,7 +115,7 @@ export default definePlugin({
 
     start() {
         original = ChannelActions.selectVoiceChannel;
-        ChannelActions.selectVoiceChannel = async (id: string | null, ...args: unknown[]) => {
+        Object.defineProperty(ChannelActions, "selectVoiceChannel", { configurable: true, writable: true, value: async (id: string | null, ...args: unknown[]) => {
             const { soundGuildId, soundId } = settings.store;
             const voiceId = SelectedChannelStore.getVoiceChannelId();
 
@@ -139,10 +139,10 @@ export default definePlugin({
             }
 
             return original(id, ...args);
-        };
+        } });
     },
 
     stop() {
-        ChannelActions.selectVoiceChannel = original;
+        Object.defineProperty(ChannelActions, "selectVoiceChannel", { configurable: true, writable: true, value: original });
     }
 });

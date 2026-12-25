@@ -48,6 +48,7 @@ const settings = definePluginSettings({
 // is no need to re-render it every second.
 
 function RenderCozyText(date: Date) {
+    if (isNaN(+date)) return "";
     return new Intl.DateTimeFormat(undefined, {
         hour: "2-digit",
         minute: "2-digit",
@@ -57,6 +58,7 @@ function RenderCozyText(date: Date) {
 }
 
 function RenderCompactText(date: Date) {
+    if (isNaN(+date)) return "";
     const showSeconds = settings.store.showInCompact;
     return new Intl.DateTimeFormat(undefined, {
         hour: "2-digit",
@@ -67,6 +69,7 @@ function RenderCompactText(date: Date) {
 }
 
 function RenderTooltipText(date: Date) {
+    if (isNaN(+date)) return "";
     return new Intl.DateTimeFormat(undefined, {
         dateStyle: "full",
         timeStyle: settings.store.showInTooltip ? "medium" : "short",

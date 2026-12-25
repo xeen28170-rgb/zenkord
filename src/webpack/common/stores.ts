@@ -16,9 +16,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import * as t from "@vencord/discord-types";
 import { proxyLazy } from "@utils/lazy";
-import { find, findByPropsLazy, filters, findModuleId, wreq } from "@webpack";
+import * as t from "@vencord/discord-types";
+import { filters, find, findByPropsLazy, findModuleId, wreq } from "@webpack";
 
 import { waitForStore } from "./internal";
 

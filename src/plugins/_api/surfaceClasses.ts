@@ -14,7 +14,7 @@ export default definePlugin({
 
     patches: [
         {
-            find: "AnnouncementsSpoilerIcon:",
+            find: ".CHANNEL_SIDEBAR_RESIZED,{",
             replacement: [
                 {
                     match: /"data-fullscreen":\i.{0,150},\{isSidebarOpen:/,
@@ -29,7 +29,7 @@ export default definePlugin({
                     replace: '$&...Vencord.Api.SurfaceClasses._useSurfaceProps("channelList"),'
                 },
                 {
-                    match: /ref:\i.{0,70}#{intl::vTl6Lk::raw}\),/,
+                    match: /ref:\i.{0,100}#{intl::vTl6Lk::raw}\),/,
                     replace: "...Vencord.Api.SurfaceClasses._useSurfaceProps('userArea'),$&"
                 }
             ]

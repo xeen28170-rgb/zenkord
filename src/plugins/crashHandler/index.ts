@@ -34,7 +34,7 @@ function silentFindByProps(...props: string[]): any | undefined {
     const cache = wreq.m as Record<string, { loaded?: boolean; exports?: any; }>;
     for (const key in cache) {
         const mod = cache[key];
-        if (!mod?.loaded || mod.exports == null) continue;
+        if (mod?.exports == null) continue;
         const candidates = typeof mod.exports === "object" ? Object.values(mod.exports) : [];
         for (const ex of [mod.exports, ...candidates]) {
             if (ex && typeof ex === "object" && props.every(p => ex[p] !== undefined)) return ex;

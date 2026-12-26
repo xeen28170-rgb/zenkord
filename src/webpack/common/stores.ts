@@ -184,9 +184,9 @@ waitForStore("PendingReplyStore", m => PendingReplyStore = m);
 waitForStore("ExperimentStore", m => ExperimentStore = m);
 waitForStore("QuestStore", m => QuestStore = m);
 waitForStore("UserAffinitiesV2Store", m => UserAffinitiesStore = m);
-waitForStore("ThemeStore", m => {
 waitForStore("ExpandedGuildFolderStore", m => ExpandedGuildFolderStore = m);
 waitForStore("GuildAvailabilityStore", m => GuildAvailabilityStore = m);
+waitForStore("ThemeStore", m => {
     ThemeStore = m;
     import("@api/Themes").then(({ initQuickCssThemeStore }) => initQuickCssThemeStore(m));
 });

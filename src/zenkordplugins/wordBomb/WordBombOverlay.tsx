@@ -1,12 +1,13 @@
 /*
- * Nightcord, a Discord client mod
+ * Zenkord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { t } from "../autoTranslateNightcord";
-import { React, useState, useEffect, useRef, createRoot } from "@webpack/common";
 import { findByPropsLazy } from "@webpack";
+import { createRoot,React, useEffect, useRef, useState } from "@webpack/common";
+
+import { t } from "../autoTranslateNightcord";
 import { getGroqKey } from "../nightcordAI/groqManager";
 
 const ComponentDispatch = findByPropsLazy("dispatchToLastSubscribed");

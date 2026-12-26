@@ -2,7 +2,7 @@
 
 ## Community
 
-- **Discord**: https://discord.gg/X3GpHjUNBd — for general discussion, questions, and community support
+- **Discord**: https://discord.gg/46VwuBgasF — for general discussion, questions, and community support
 - **Website**: https://xeen28170-rgb.github.io/zenkord-site
 
 ## Issues

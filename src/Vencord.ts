@@ -351,7 +351,7 @@ async function init() {
                 confirmText: t("Open link"),
                 cancelText: t("Cancel"),
                 onConfirm: () => {
-                    VencordNative.native.openExternal("https://discord.gg/X3GpHjUNBd");
+                    VencordNative.native.openExternal("https://discord.gg/46VwuBgasF");
                 }
             });
         }, 3000);

@@ -122,7 +122,7 @@ function DevTeamSection() {
                 <QuickAction
                     Icon={PlanetIcon}
                     text="Zenkord Channel"
-                    action={() => VencordNative.native.openExternal("https://discord.gg/X3GpHjUNBd")}
+                    action={() => VencordNative.native.openExternal("https://discord.gg/46VwuBgasF")}
                 />
             </QuickActionCard>
 

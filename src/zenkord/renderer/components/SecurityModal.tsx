@@ -86,9 +86,9 @@ export function SecurityModal(props: ModalProps) {
                             <strong>Support &amp; Community:</strong>{" "}
                             <span
                                 style={{ color: "var(--text-link)", cursor: "pointer" }}
-                                onClick={() => VencordNative.native.openExternal("https://discord.gg/X3GpHjUNBd")}
+                                onClick={() => VencordNative.native.openExternal("https://discord.gg/46VwuBgasF")}
                             >
-                                discord.gg/X3GpHjUNBd
+                                discord.gg/46VwuBgasF
                             </span>
                         </li>
                     </ul>

@@ -1,7 +1,7 @@
 ﻿import {log} from "./log";
 import {action, status} from "../../stores/installation";
 
-const discordURL = "https://discord.gg/X3GpHjUNBd";
+const discordURL = "https://discord.gg/46VwuBgasF";
 
 export default function fail() {
     log("");

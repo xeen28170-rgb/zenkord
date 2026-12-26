@@ -49,4 +49,4 @@ pnpm buildWebStandalone # Browser extension
 
 ## Need Help?
 
-Join our Discord: https://discord.gg/X3GpHjUNBd
+Join our Discord: https://discord.gg/46VwuBgasF

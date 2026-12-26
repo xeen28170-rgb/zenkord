@@ -1,7 +1,7 @@
 ﻿<script>
     import {tooltip} from "./tooltip";
     
-    const discordUrl = "https://discord.gg/X3GpHjUNBd";
+    const discordUrl = "https://discord.gg/46VwuBgasF";
     const githubUrl = "https://github.com/xeen28170-rgb/zenkord";
     const webUrl = "https://xeen28170-rgb.github.io/zenkord-site";
 </script>

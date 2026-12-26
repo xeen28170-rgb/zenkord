@@ -5,10 +5,10 @@
  */
 
 import { BaseText } from "@components/index";
-import { cl } from "@equicordplugins/songSpotlight.desktop/lib/utils";
 import { classes } from "@utils/index";
 import { findByCodeLazy, findCssClassesLazy } from "@webpack";
 import { Tooltip } from "@webpack/common";
+import { cl } from "@zenkordplugins/songSpotlight.desktop/lib/utils";
 import { ComponentType, HTMLAttributes, JSX } from "react";
 
 export const OverlayClasses = findCssClassesLazy("overlay", "inner", "outer");

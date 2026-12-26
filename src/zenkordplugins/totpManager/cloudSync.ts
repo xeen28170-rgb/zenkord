@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Zenkord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -7,6 +7,7 @@
 import * as DataStore from "@api/DataStore";
 import { Settings } from "@api/Settings";
 import { getCloudAuth, getCloudUrl } from "@api/SettingsSync/cloudSetup";
+
 import { decryptVault, EncryptedVaultEnvelope, encryptVault } from "./crypto";
 import { exportTotpAccountsJson, importTotpAccountsJson, TotpAccount } from "./store";
 
@@ -47,13 +48,13 @@ export async function updateVaultMetadata(meta: Partial<VaultMetadata>): Promise
     await DataStore.set(TOTP_VAULT_METADATA_KEY, { ...curr, ...meta });
 }
 
+import { checkOAuthToken as checkRootOAuthToken, getStoredToken } from "@api/OAuth2";
+import { putCloudSettings } from "@api/SettingsSync/cloudSync";
 import {
     authorizePluginSync,
     checkOAuthToken as checkPluginSyncOAuthToken,
     getPluginSyncToken
 } from "@api/SettingsSync/pluginSync";
-import { checkOAuthToken as checkRootOAuthToken, getStoredToken } from "@api/OAuth2";
-import { putCloudSettings } from "@api/SettingsSync/cloudSync";
 
 const API_BASES = ["https://api.nightcord.st", "https://cloud.nightcord.st"];
 const PLUGIN_KEYS = ["totp-manager", "totpManager", "totp_manager"];
@@ -76,7 +77,6 @@ async function netFetch(url: string, opts?: { method?: string; headers?: Record<
         return null;
     }
 }
-
 
 /**
  * Retrieves a valid OAuth2 session token for Zenkord Cloud.

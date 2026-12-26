@@ -1,20 +1,21 @@
 /*
- * Nightcord, a Discord client mod
+ * Zenkord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { t } from "../autoTranslateNightcord";
+import "./styles.css";
+
+import { addHeaderBarButton, HeaderBarButton,removeHeaderBarButton } from "@api/HeaderBar";
 /*
  * Zenkord – WorldBomb Assistant Plugin
  * Inspired by "cheat worldbomb" Python scripts.
  */
-
 import definePlugin from "@utils/types";
 import { React } from "@webpack/common";
-import { addHeaderBarButton, removeHeaderBarButton, HeaderBarButton } from "@api/HeaderBar";
-import { WordBombOverlay, toggleWordBombOverlay } from "./WordBombOverlay";
-import "./styles.css";
+
+import { t } from "../autoTranslateNightcord";
+import { toggleWordBombOverlay } from "./WordBombOverlay";
 
 const TrophyIcon = (props: any) => (
     <svg width={props.width || 24} height={props.height || 24} viewBox="0 0 24 24" fill={props.color || "currentColor"} {...props}>

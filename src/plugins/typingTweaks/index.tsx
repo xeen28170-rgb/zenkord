@@ -124,38 +124,17 @@ export default definePlugin({
     patches: [
         {
             find: "#{intl::SEVERAL_USERS_TYPING_STRONG}",
-            group: true,
-            replacement: [
-                {
-                    // Style the indicator and add function call to modify the children before rendering
-                    match: /(?<="aria-atomic":!0,children:)\i/,
-                    replace: "$self.renderTypingUsers({ users: arguments[0]?.typingUserObjects, guildId: arguments[0]?.channel?.guild_id, children: $& })"
-                },
-                {
-                    match: /(?<=function \i\(\i\)\{)(?=[^}]+?\{channel:\i,isThreadCreation:\i=!1,\.\.\.\i\})/,
-                    replace: "let typingUserObjects = $self.useTypingUsers(arguments[0]?.channel);"
-                },
-                {
-                    // Get the typing users as user objects instead of names
-                    match: /typingUsers:(\i)\?\[\]:\i,/,
-                    // check by typeof so if the variable is not defined due to other patch failing, it won't throw a ReferenceError
-                    replace: "$&typingUserObjects: $1 || typeof typingUserObjects === 'undefined' ? [] : typingUserObjects,"
-                },
-                {
-                    // Adds the alternative formatting for several users typing
-                    // users.length > 3 && (component = intl(key))
-                    match: /(&&\(\i=)\i\.\i\.format\(\i\.\i#{intl::SEVERAL_USERS_TYPING_STRONG},\{\}\)/,
-                    replace: "$1$self.buildSeveralUsers({ users: arguments[0]?.typingUserObjects, count: arguments[0]?.typingUserObjects?.length - 2, guildId: arguments[0]?.channel?.guild_id })",
-                    predicate: () => settings.store.alternativeFormatting
-                }
-            ]
+            replacement: {
+                match: /"aria-hidden":!0,children:(?=(\i))(?<=\1=.{0,100}?#{intl::MULTIPLE_USERS_TYPING_STRONG}.+?)/,
+                replace: "$&$self.renderTypingUsers({channel:arguments[0]?.channel,typingUsers:arguments[0]?.typingUsers,children:$1}),_children:"
+            }
         },
         {
             find: "this.handleDismissInviteEducation",
             predicate: () => settings.store.amITyping,
             replacement: {
-                match: /\i\.default\.getCurrentUser\(\)/,
-                replace: "\"\""
+                match: /\.filter\((\i)=>\1!==\i\?\.id\)/,
+                replace: ""
             }
         }
     ],

@@ -5,6 +5,7 @@
  */
 
 import { definePluginSettings } from "@api/Settings";
+import ErrorBoundary from "@components/ErrorBoundary";
 import { Paragraph } from "@components/Paragraph";
 import { Devs, EquicordDevs } from "@utils/constants";
 import definePlugin, { OptionType } from "@utils/types";
@@ -95,14 +96,16 @@ function isRoleAllBlockedMembers(roleId, guildId) {
     return membersWithRole.every(member => shouldHideUser(member.userId) && !(UserStore.getUser(member.userId).desktop || UserStore.getUser(member.userId).mobile));
 }
 
-function hiddenReplyComponent() {
+function renderHiddenReply() {
     switch (settings.store.blockedReplyDisplay) {
         case "displayText":
-            return <Paragraph style={{ marginTop: "0px", marginBottom: "0px" }}>
-                <i>
-                    ↓ Replying to blocked message
-                </i>
-            </Paragraph>;
+            return <ErrorBoundary noop>
+                <Paragraph style={{ marginTop: "0px", marginBottom: "0px" }}>
+                    <i>
+                        ↓ Replying to blocked message
+                    </i>
+                </Paragraph>
+            </ErrorBoundary>;
         case "hideReply":
             return null;
     }
@@ -148,23 +151,23 @@ export default definePlugin({
     settings,
     activeNowView,
     shouldHideUser,
-    hiddenReplyComponent,
+    renderHiddenReply,
     isRoleAllBlockedMembers,
     patches: [
         // message
         {
             find: ".NITRO_NOTIFICATION,[",
             replacement: {
-                match: /renderContentOnly:\i}=\i;/,
-                replace: "$&if($self.shouldHideUser(arguments[0].message.author.id, arguments[0].message.channel_id)) return null; "
+                match: /\i\(\)\(\i\.type.{0,40}Message must not be a thread starter message/,
+                replace: "if($self.shouldHideUser(arguments[0].message.author.id, arguments[0].message.channel_id)) return null;$&"
             }
         },
         // friends list (should work with all tabs)
         {
             find: "peopleListItemRef.current.componentWillLeave",
             replacement: {
-                match: /\i}=this.state;/,
-                replace: "$&if($self.shouldHideUser(this.props.user.id)) return null; "
+                match: /return \i===\i\.\i\.FRIEND_ANNIVERSARY/,
+                replace: "if($self.shouldHideUser(this.props.user.id)) return null;$&"
             }
         },
         // member list
@@ -198,7 +201,7 @@ export default definePlugin({
             replacement: [
                 {
                     match: /(?=let \i,\{repliedAuthor:)/,
-                    replace: "if(arguments[0]?.referencedMessage?.message && $self.shouldHideUser(arguments[0].referencedMessage.message.author.id, arguments[0].baseMessage.messageReference.channel_id)) { return $self.hiddenReplyComponent(); }"
+                    replace: "if(arguments[0]?.referencedMessage?.message && $self.shouldHideUser(arguments[0].referencedMessage.message.author.id, arguments[0].baseMessage.messageReference.channel_id)) { return $self.renderHiddenReply(); }"
                 }
             ]
         },

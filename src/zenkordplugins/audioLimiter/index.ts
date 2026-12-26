@@ -6,7 +6,7 @@
 
 import { definePluginSettings } from "@api/Settings";
 import definePlugin, { makeRange, OptionType } from "@utils/types";
-import { findByPropsLazy } from "@webpack";
+import { MediaEngineStore } from "@webpack/common";
 
 interface StreamData {
     id: string;
@@ -22,7 +22,6 @@ interface StreamData {
 }
 
 const activeStreams = new Map<string, StreamData>();
-const MediaEngineModule = findByPropsLazy("getMediaEngine");
 
 function applyLimiter(data: StreamData) {
     if (!settings.store.enabled) return;
@@ -80,7 +79,7 @@ function removeLimiter(data: StreamData) {
 }
 
 function enableAll() {
-    const engine = MediaEngineModule?.getMediaEngine?.();
+    const engine = (MediaEngineStore as any)?.getMediaEngine?.();
     if (!engine) return;
     const streams = Object.values((engine as any)._streams ?? (engine as any).streams ?? {}) as StreamData[];
     for (const s of streams) applyLimiter(s);

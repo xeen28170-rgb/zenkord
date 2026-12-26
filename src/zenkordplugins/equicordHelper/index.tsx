@@ -204,7 +204,7 @@ export default definePlugin({
         },
         // Force Role Icon
         {
-            find: "Message Username",
+            find: "#{intl::GUILD_COMMUNICATION_DISABLED_ICON_TOOLTIP_BODY}",
             predicate: () => settings.store.forceRoleIcon,
             replacement: {
                 match: /(?<=\}\):null\].{0,150}\?2:)0(?=\})/,
@@ -231,15 +231,6 @@ export default definePlugin({
         },
         // Removes Modal Animation
         {
-            find: 'backdropFilter:"blur(0px)"',
-            predicate: () => settings.store.noModalAnimation,
-            replacement: {
-                match: /\?0:200/,
-                replace: "?0:0",
-            }
-        },
-        // Removes Modal Animation
-        {
             find: '="ABOVE"',
             predicate: () => settings.store.noModalAnimation,
             replacement: {
@@ -249,7 +240,7 @@ export default definePlugin({
         },
         // Removes Modal Animation
         {
-            find: "renderLurkerModeUpsellPopout,position:",
+            find: ".SWITCH_THUMB_BACKGROUND_SELECTED_DEFAULT)",
             predicate: () => settings.store.noModalAnimation,
             replacement: {
                 match: /200:300/g,

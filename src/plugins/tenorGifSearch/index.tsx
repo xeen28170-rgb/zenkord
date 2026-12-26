@@ -159,16 +159,16 @@ export default definePlugin({
                     replace: "return $self.handleTrendingGifsFetch();$&"
                 },
                 {
-                    match: /\i\.\i\.post\(\{url:\i\.\i\.GIFS_SELECT,body:\{id:(\i),q:(\i),provider:\i\}/,
-                    replace: "return $self.handleGifSelect($1,$2);$&"
+                    match: /\i\.\i\.post\(\{url:\i\.\i\.GIFS_SELECT,body:\{id:(\i),q:(\i)(?:,provider:\i)?\}/,
+                    replace: "!$self.handleGifSelect($1,$2)&&$&"
                 }
             ]
         },
         {
             find: '"IntegrationQueryStore"',
             replacement: {
-                match: /(?<=search\((\i),(\i)\)\{)null==\i\.getResults\(\1,\2\)&&/,
-                replace: "return $self.tenorIntegrationSearch($1,$2);null==void 0&&"
+                match: /(?<=search\((\i),(\i)\)\{)let \i=\i\.getResults\(\1,\2\)[,;]/,
+                replace: "return $self.tenorIntegrationSearch($1,$2);$&"
             }
         }
     ],
@@ -213,6 +213,7 @@ export default definePlugin({
 
     handleGifSelect(id: string, query: string) {
         tenorFetch("/registershare", { id, q: query });
+        return true;
     },
 
     handleTrendingGifsFetch() {

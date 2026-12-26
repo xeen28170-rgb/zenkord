@@ -93,18 +93,11 @@ export default definePlugin({
     patches: [
         {
             find: "this.renderArtisanalHack()",
-            replacement: [
-                {
-                    match: /class (\i)(?= extends \i\.PureComponent.+?static contextType=.+?jsx\)\(\1,\{mode:)/,
-                    replace: "var $1=$self.Layer;class VencordPatchedOldFadeLayer",
-                    predicate: () => settings.store.disableFade
-                },
-                { // Lazy-load contents
-                    match: /createPromise:\(\)=>([^:}]*?),webpackId:"?\d+"?,name:(?!="CollectiblesShop")"[^"]+"/g,
-                    replace: "$&,_:$1",
-                    predicate: () => settings.store.eagerLoad
-                }
-            ]
+            replacement: {
+                match: /class (\i)( extends \i\.PureComponent.+?jsx\)\(\1,\{mode:)/,
+                replace: "var $1=$self.Layer;class VencordPatchedOldFadeLayer$2"
+            },
+            predicate: () => settings.store.disableFade
         },
         { // For some reason standardSidebarView also has a small fade-in
             find: 'minimal:"contentColumnMinimal"',
@@ -135,29 +128,27 @@ export default definePlugin({
             predicate: () => settings.store.disableFade
         },
         { // Disable initial and exit delay for settings menu
-            find: "headerId:void 0,headerIdIsManaged:!1",
-            replacement: {
-                match: /let (\i)=300/,
-                replace: "let $1=0"
-            },
+            find: '||"replace"===',
+            replacement: [
+                {
+                    match: /300(?=\*!\i)/g,
+                    replace: "0"
+                },
+                {
+                    match: /(?<=setTimeout\(\(\)=>\i\(\),)300(?=\))/,
+                    replace: "0"
+                }
+            ],
             predicate: () => settings.store.disableFade
-        },
-        { // Load menu TOC eagerly
-            find: "handleOpenSettingsContextMenu=",
-            replacement: {
-                match: /(?=handleOpenSettingsContextMenu=.{0,100}?null!=\i&&.{0,100}?(await [^};]*?\)\)))/,
-                replace: "_vencordBetterSettingsEagerLoad=(async ()=>$1)();"
-            },
-            predicate: () => settings.store.eagerLoad
         },
         { // Settings cog context menu
             find: "#{intl::USER_SETTINGS_ACTIONS_MENU_LABEL}",
             predicate: () => settings.store.organizeMenu,
             replacement: [
                 {
-                    match: /children:\[(\i),(?<=\1=(?:function|.{0,30}\.openUserSettings).+?)/, // TODO .{0,30}\.openUserSettings is stable compat
-                    replace: "children:[$self.transformSettingsEntries($1),",
-                },
+                    match: /children:\[(\i),null!=(\i).{0,30}\}\)(?:,(\i))?\](?<=\1=function.+?)/,
+                    replace: "children:$self.transformSettingsEntries([$1,$2,$3])",
+                }
             ]
         },
     ],

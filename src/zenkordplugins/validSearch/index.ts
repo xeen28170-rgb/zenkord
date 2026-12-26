@@ -955,7 +955,7 @@ export default definePlugin({
         {
             find: "#{intl::QUICKSWITCHER_PLACEHOLDER}",
             replacement: {
-                match: /let{selectedIndex:\i,results:\i}/,
+                match: /let{selectedIndex:\i,results:\i/,
                 replace: "$self.prepareProps(this);$&",
             },
         },

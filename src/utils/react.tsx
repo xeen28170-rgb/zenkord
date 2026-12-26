@@ -192,3 +192,25 @@ export function useCleanupEffect(
     // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => effect, deps ?? []);
 }
+
+/**
+ * Shallowly compares ordered arrays and tuples.
+ * Pass this to useStateFromStores as fourth argument if you return a new object each time
+ */
+export function areArraysTheSame(prev: readonly unknown[], next: readonly unknown[]): boolean {
+    if (prev === next) {
+        return true;
+    }
+
+    if (prev.length !== next.length) {
+        return false;
+    }
+
+    for (let i = 0; i < prev.length; i++) {
+        if (!Object.is(prev[i], next[i])) {
+            return false;
+        }
+    }
+
+    return true;
+}

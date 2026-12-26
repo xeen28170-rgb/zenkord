@@ -65,7 +65,7 @@ interface DiscordDesktopCore {
     __equicordStartupWrapped?: boolean;
 }
 
-const error = (...args: unknown[]) => console.error("[Equicord:HostUpdate]", ...args);
+const error = (...args: unknown[]) => console.error("[Zenkord:HostUpdate]", ...args);
 
 const hookedUpdaters = new WeakSet<DiscordHostUpdater>();
 let hooked = false;
@@ -113,13 +113,13 @@ const currentVersionDir = (): string => {
  * directly to get fresh state.
  */
 const resolveCommittedVersion = (updater: DiscordHostUpdater): number[] | undefined => {
-    if (Array.isArray(updater.committedHostVersion)) return updater.committedHostVersion;
     try {
         const versions = updater.queryCurrentVersionsSync?.();
         if (Array.isArray(versions?.current_host)) return versions.current_host;
     } catch (err) {
         error("queryCurrentVersionsSync failed", err);
     }
+    if (Array.isArray(updater.committedHostVersion)) return updater.committedHostVersion;
     return undefined;
 };
 
@@ -136,14 +136,18 @@ const retainEquicord = (updater: DiscordHostUpdater, reason: string) => {
              */
             if (process.platform !== "win32") return;
             const stale = findStaleSibling(dirname(process.execPath));
-            if (stale) patchResourcesDir(stale, getPatcherJsPath());
+            if (stale && patchResourcesDir(stale, getPatcherJsPath())) {
+                console.info(`[Zenkord] Repatched Discord after a host update (${reason})`);
+            }
             return;
         }
 
         const versionDir = join(rootPath, `app-${committed.join(".")}`);
         if (resolvePath(versionDir) === resolvePath(currentVersionDir())) return;
 
-        patchResourcesDir(resourcesPathFor(versionDir), getPatcherJsPath());
+        if (patchResourcesDir(resourcesPathFor(versionDir), getPatcherJsPath())) {
+            console.info(`[Zenkord] Repatched Discord ${committed.join(".")} after a host update (${reason})`);
+        }
     } catch (err) {
         error(`[${reason}] retain failed:`, err);
     }

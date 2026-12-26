@@ -56,7 +56,17 @@ if (!IS_VANILLA) {
 
     patchTrayMenu();
 
-    // Repatch after host updates on Windows
+    // Reapply Zenkord when Discord installs a new host version.
+    // This must be installed before the original Discord app is required below.
+    if (!IS_VESKTOP && !IS_EQUIBOP) {
+        try {
+            require("./hostUpdateHook").installHostUpdateHook();
+        } catch (err) {
+            console.error("[Zenkord] Failed to install host update hook", err);
+        }
+    }
+
+    // Fallback for updaters that do not expose their host-updated event.
     if (process.platform === "win32") {
         require("./patchWin32Updater");
 

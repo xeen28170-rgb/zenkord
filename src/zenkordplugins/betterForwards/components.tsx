@@ -7,7 +7,7 @@
 import { BaseText } from "@components/BaseText";
 import { Flex, FlexProps } from "@components/Flex";
 import { RightArrow } from "@components/Icons";
-import { iconsModule } from "@equicordplugins/_core/concatenatedModules";
+import { iconsModule } from "@plugins/_core/concatenatedModules";
 import { MessageAttachment } from "@vencord/discord-types";
 import { ChannelType } from "@vencord/discord-types/enums";
 import { findByCodeLazy, findComponentByCodeLazy, findCssClassesLazy } from "@webpack";

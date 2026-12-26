@@ -10,8 +10,26 @@ import { basename, dirname, join } from "path";
 const STUB_PACKAGE = JSON.stringify({ name: "discord", main: "index.js" });
 const VERSION_PREFIX = "app-";
 
-const makeStubIndex = (patcherPath: string) =>
-    `require(${JSON.stringify(patcherPath)});`;
+const makeStubIndex = (patcherPath: string) => `"use strict";
+const fs = require("fs");
+const path = require("path");
+const candidates = [
+    ${JSON.stringify(patcherPath)},
+    path.join(path.dirname(process.execPath), "resources", "dist", "patcher.js"),
+    path.join(path.dirname(process.execPath), "dist", "patcher.js")
+];
+const patcherPath = candidates.find(file => fs.existsSync(file));
+if (patcherPath) {
+    require(patcherPath);
+} else {
+    console.error("[Zenkord] patcher.js not found, starting vanilla Discord");
+    const asar = path.join(__dirname, "..", "_app.asar");
+    const pkg = require(path.join(asar, "package.json"));
+    require("electron").app.setAppPath(asar);
+    require.main.filename = path.join(asar, pkg.main);
+    require(require.main.filename);
+}
+`;
 
 /** `_app.asar` next to `app.asar` marks any patched install. */
 export const isAlreadyPatched = (resources: string) =>

@@ -1,13 +1,13 @@
 /*
- * Zenkord 2FA Authenticator — Cloud Sync Modal Component
- * Zero-Knowledge Dual Layer Encryption Modal
+ * Zenkord, a Discord client mod
  * Copyright (c) 2026 Nightcord Team
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import ErrorBoundary from "@components/ErrorBoundary";
+import { authorizePluginSync } from "@api/SettingsSync/pluginSync";
 import { BaseText } from "@components/BaseText";
 import { Button } from "@components/Button";
+import ErrorBoundary from "@components/ErrorBoundary";
 import { Heading } from "@components/Heading";
 import { Paragraph } from "@components/Paragraph";
 import { closeModal, ModalRoot, ModalSize, openModal } from "@utils/modal";
@@ -18,16 +18,15 @@ import {
     useEffect,
     useState
 } from "@webpack/common";
+
 import { t } from "../autoTranslateNightcord";
 import {
-    getLocalVaultEnvelope,
     getValidCloudToken,
     getVaultMetadata,
     restoreAccountsFromCloud,
     syncAccountsToCloud,
     VaultMetadata
 } from "./cloudSync";
-import { authorizePluginSync } from "@api/SettingsSync/pluginSync";
 
 export interface CloudSyncModalProps {
     initialMode?: "sync" | "restore";

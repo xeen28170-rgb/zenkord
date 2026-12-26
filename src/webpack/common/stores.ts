@@ -16,8 +16,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { proxyLazy } from "@utils/lazy";
 import * as t from "@vencord/discord-types";
-import { findByCodeLazy, findByPropsLazy } from "@webpack";
+import { filters, find, findByPropsLazy, findModuleId, wreq } from "@webpack";
 
 import { waitForStore } from "./internal";
 
@@ -88,11 +89,47 @@ export let QuestStore: t.QuestStore;
 export let PendingReplyStore: t.PendingReplyStore;
 export let ExperimentStore: GenericStore;
 export let UserAffinitiesStore: GenericStore;
+export let ExpandedGuildFolderStore: t.ExpandedGuildFolderStore;
+export let GuildAvailabilityStore: t.GuildAvailabilityStore;
 
 /**
- * @see jsdoc of {@link t.useStateFromStores}
+ * Discord initialises this hook lazily: before its own components need it, the
+ * module factory exists in the webpack chunk but has not been required yet.
+ * A plain `findByCodeLazy` therefore gives up during startup, and any component
+ * rendering early (voice indicators, Dynamic Island, ...) crashed with
+ * `Cannot destructure property 'isMuted' of '...' as it is undefined`.
+ *
+ * Require the module ourselves when it is missing so the real implementation
+ * (with its store subscriptions) is used from the very first render.
  */
-export const useStateFromStores: t.useStateFromStores = findByCodeLazy("useStateFromStores");
+function findUseStateFromStores() {
+    // Some Discord builds keep the literal inside the exported hook, allowing a
+    // direct code lookup.
+    const byCode = find(filters.byCode("useStateFromStores"), { isIndirect: true });
+    if (typeof byCode === "function") return byCode;
+
+    // Current builds only mention the name at module scope (logger name) and the
+    // hook is exported under a mangled name, so pull it out of the module exports.
+    try {
+        const id = findModuleId("useStateFromStores");
+        if (id != null) {
+            const exports = wreq(id) as any;
+            const candidates = typeof exports === "function" ? [exports] : Object.values(exports ?? {});
+
+            for (const value of candidates) {
+                if (typeof value !== "function") continue;
+                const source = Function.prototype.toString.call(value);
+                if (source.includes("useInsertionEffect") && source.includes("getStateFromStores")) return value;
+            }
+        }
+    } catch {
+        // An eager lookup must never take the whole renderer down
+    }
+
+    return undefined;
+}
+
+export const useStateFromStores: t.useStateFromStores = proxyLazy(findUseStateFromStores, 50);
 
 waitForStore("AccessibilityStore", s => AccessibilityStore = s);
 waitForStore("ApplicationStore", s => ApplicationStore = s);
@@ -148,6 +185,8 @@ waitForStore("ExperimentStore", m => ExperimentStore = m);
 waitForStore("QuestStore", m => QuestStore = m);
 waitForStore("UserAffinitiesV2Store", m => UserAffinitiesStore = m);
 waitForStore("ThemeStore", m => {
+waitForStore("ExpandedGuildFolderStore", m => ExpandedGuildFolderStore = m);
+waitForStore("GuildAvailabilityStore", m => GuildAvailabilityStore = m);
     ThemeStore = m;
     import("@api/Themes").then(({ initQuickCssThemeStore }) => initQuickCssThemeStore(m));
 });

@@ -349,8 +349,8 @@ function buildBrowserWindowOptions(): BrowserWindowConstructorOptions {
             ...(Settings.store.middleClickAutoscroll && {
                 enableBlinkFeatures: "MiddleClickAutoscroll"
             }),
-            // disable renderer backgrounding to prevent the app from unloading when in the background
-            backgroundThrottling: false
+            // Let Chromium throttle the hidden renderer unless the user opts to keep background work active.
+            backgroundThrottling: Settings.store.reduceBackgroundActivity !== false
         },
         ...(noFrame && process.platform !== "darwin"
             ? { frame: false, titleBarStyle: "hidden" }

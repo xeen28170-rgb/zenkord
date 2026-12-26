@@ -140,3 +140,6 @@ export function getUserAvatarUrl(user: User, guildId?: string, canAnimate?: bool
     const sizeParam = size ? `?size=${size}` : "";
     return `https://cdn.discordapp.com/${hash}.${format}${sizeParam}`;
 }
+
+// this is all the way down here because i dont feel like dealing with conflicts
+export const pluralize = pluralise;

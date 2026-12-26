@@ -31,7 +31,12 @@ export let enableHardwareAcceleration = true;
 function init() {
     setAsDefaultProtocolClient("discord");
 
-    const { disableSmoothScroll, hardwareAcceleration, hardwareVideoAcceleration } = Settings.store;
+    const {
+        disableSmoothScroll,
+        hardwareAcceleration,
+        hardwareVideoAcceleration,
+        reduceBackgroundActivity
+    } = Settings.store;
     const { launchArguments } = State.store;
 
     const enabledFeatures = new Set(app.commandLine.getSwitchValue("enable-features").split(","));
@@ -58,10 +63,12 @@ function init() {
         app.commandLine.appendSwitch("disable-smooth-scrolling");
     }
 
-    app.commandLine.appendSwitch("disable-renderer-backgrounding");
-    app.commandLine.appendSwitch("disable-background-timer-throttling");
-    app.commandLine.appendSwitch("disable-backgrounding-occluded-windows");
-    if (process.platform === "win32") {
+    if (reduceBackgroundActivity === false) {
+        app.commandLine.appendSwitch("disable-renderer-backgrounding");
+        app.commandLine.appendSwitch("disable-background-timer-throttling");
+        app.commandLine.appendSwitch("disable-backgrounding-occluded-windows");
+    }
+    if (process.platform === "win32" && reduceBackgroundActivity === false) {
         disabledFeatures.add("CalculateNativeWinOcclusion");
     }
 

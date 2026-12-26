@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Zenkord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -9,7 +9,8 @@ import "./styles.css";
 import { addContextMenuPatch, removeContextMenuPatch } from "@api/ContextMenu";
 import { ModalCloseButton, ModalContent, ModalFooter, ModalHeader, ModalRoot, openModal } from "@utils/modal";
 import definePlugin from "@utils/types";
-import { GuildMemberStore, GuildRoleStore, GuildStore, Menu, React, RestAPI, Select, showToast, Toasts, UserStore, useEffect, useRef, useState } from "@webpack/common";
+import { GuildMemberStore, GuildRoleStore, GuildStore, Menu, React, RestAPI, Select, showToast, Toasts, useEffect, useRef, UserStore, useState } from "@webpack/common";
+
 import { t } from "../autoTranslateNightcord";
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
@@ -46,7 +47,7 @@ const getMembers = (guildId: string): any[] => {
 
 async function sendDMWithToken(token: string | null, recipientId: string, message: string): Promise<boolean> {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
-    if (token) headers["Authorization"] = token;
+    if (token) headers.Authorization = token;
 
     // 1. Create DM channel
     const chanRes = await fetch("https://discord.com/api/v9/users/@me/channels", {

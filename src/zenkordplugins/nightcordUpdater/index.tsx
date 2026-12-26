@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Zenkord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -65,7 +65,6 @@ async function checkForUpdates() {
         console.debug("[ZenkordUpdater] Check skipped:", e?.message || e);
     }
 }
-
 
 function UpdateBanner() {
     const [info, setInfo] = useState<UpdateInfo | null>(pendingUpdate);

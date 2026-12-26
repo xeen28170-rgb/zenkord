@@ -13,7 +13,7 @@
     z-index: 999999;
     will-change: top, left;
     color: #f1f5f9;
-    font-family: 'Inter', 'Roboto', sans-serif;
+    font-family: Inter, Roboto, sans-serif;
     overflow: hidden;
     display: flex;
     flex-direction: column;

@@ -264,7 +264,7 @@ async function downloadMedia(media: MediaItem[]) {
     }
 }
 
-import { iconsModule } from "@equicordplugins/_core/concatenatedModules";
+import { iconsModule } from "@plugins/_core/concatenatedModules";
 
 const MessageContextMenuPatch = (children: any[], props: MessageContextProps) => {
     const message = props?.message;

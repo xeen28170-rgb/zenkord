@@ -387,14 +387,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // Reposition Discord's titlebar to the left by default (90px)
     scheduleIdleCallback(() => {
         createAndAppendStyle("zenkord-titlebar-position", coreStyleRootNode).textContent = `
-            body:not(.zenkord-stealth):not(.zenkord-compact) [class*="title_c38"] {
-                position: absolute !important;
-                left: 90px !important;
-                right: auto !important;
-                top: 50% !important;
-                transform: translateY(-50%) !important;
-                text-align: left !important;
-                margin: 0 !important;
+            body:not(.zenkord-stealth):not(.zenkord-compact) [data-window-chrome="true"] > div:first-child {
+                justify-content: flex-start !important;
+                padding-inline-start: var(--custom-title-bar-leading-inset, 90px) !important;
             }
         `;
 

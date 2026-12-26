@@ -8,13 +8,12 @@ import { ChatBarButton, ChatBarButtonFactory } from "@api/ChatButtons";
 import { definePluginSettings } from "@api/Settings";
 import { openPluginModal } from "@components/settings/tabs/plugins/PluginModal";
 import definePlugin, { OptionType, PluginNative } from "@utils/types";
-import { GuildMemberStore, React, SelectedGuildStore, showToast, Toasts, UserStore } from "@webpack/common";
+import { React, showToast, Toasts } from "@webpack/common";
 
 import plugins from "~plugins";
 
-import { groqChat, hasAnyAIKey } from "../zenkordAI/groqManager";
-import { SLANG } from "./engine";
 import { askToConfirm } from "./preview";
+import { SLANG } from "./slang";
 import { isCorrectionOf, keepWordForWord } from "./wordForWord";
 
 const Native = VencordNative.pluginHelpers.AutoCorrect as PluginNative<typeof import("./native")>;
@@ -29,7 +28,7 @@ const settings = definePluginSettings({
     },
     language: {
         type: OptionType.SELECT,
-        description: "Main language (French and English are corrected offline and can be mixed in one message)",
+        description: "Main language",
         options: [
             { label: "French", value: "fr", default: true },
             { label: "English", value: "en" },
@@ -39,33 +38,6 @@ const settings = definePluginSettings({
             { label: "Portuguese", value: "pt" },
         ],
     },
-    punctuation: {
-        type: OptionType.BOOLEAN,
-        description: "Fix punctuation: capital letters, question marks, commas and spacing",
-        default: true,
-    },
-    finalPeriod: {
-        type: OptionType.BOOLEAN,
-        description: "End statements of 3 words or more with a period",
-        default: true,
-    },
-    frenchSpacing: {
-        type: OptionType.BOOLEAN,
-        description: "French typography: a space before ? ! : ;",
-        default: true,
-    },
-    grammar: {
-        type: OptionType.SELECT,
-        description: "Grammar check, word for word: Grammalecte for French (et/est, a/à, m'a/ma, conjugation, agreements…, 7 MB) then LanguageTool",
-        options: [
-            { label: "On this computer: unlimited, private (downloads ≈ 300 MB once, uses ≈ 500 MB of RAM)", value: "local", default: true },
-            { label: "Online (api.languagetool.org): no download, 20 messages per minute, messages are sent there", value: "online" },
-            { label: "Off: spelling only", value: "off" },
-        ],
-        onChange(value: string) {
-            if (value === "local") void Native?.startLocalServer?.(settings.store.language ?? "fr");
-        },
-    },
     preview: {
         type: OptionType.BOOLEAN,
         description: "Show the correction before sending or editing (Enter sends it, Escape goes back to the message). Off: corrected and sent right away",
@@ -73,13 +45,8 @@ const settings = definePluginSettings({
     },
     mistralApiKey: {
         type: OptionType.STRING,
-        description: "Free Mistral API key (console.mistral.ai, \"Experiment\" plan): the AI corrects each message, the plugin keeps it word for word. Empty: local correction only",
+        description: "Free Mistral API key (console.mistral.ai). Your messages are sent to Mistral to be corrected. Without a key nothing is corrected",
         default: "",
-    },
-    groqFallback: {
-        type: OptionType.BOOLEAN,
-        description: "When Mistral does not answer, send the message to Groq (open-source GPT-OSS model) before the local correction. Your text leaves this computer",
-        default: false,
     },
     customWords: {
         type: OptionType.STRING,
@@ -152,8 +119,7 @@ interface MaskResult {
     map: Map<string, string>;
 }
 
-/** `withSlang`: also hide abbreviations (the AI model must not see them) */
-function maskProtectedTokens(text: string, withSlang = true): MaskResult {
+function maskProtectedTokens(text: string): MaskResult {
     const map = new Map<string, string>();
     let counter = 0;
     let masked = text;
@@ -167,7 +133,7 @@ function maskProtectedTokens(text: string, withSlang = true): MaskResult {
     for (const re of PROTECTED_REGEXES) masked = masked.replace(re, mask);
     const custom = customWordsRegex();
     if (custom) masked = masked.replace(custom, mask);
-    if (withSlang) masked = masked.replace(INTENTIONAL_TOKEN_REGEX, mask);
+    masked = masked.replace(INTENTIONAL_TOKEN_REGEX, mask);
 
     return { masked, map };
 }
@@ -176,13 +142,6 @@ function unmaskTokens(text: string, map: Map<string, string>): string {
     let result = text;
     for (const [placeholder, original] of map) result = result.split(placeholder).join(original);
     return result;
-}
-
-function hasAllPlaceholdersExactlyOnce(text: string, map: Map<string, string>): boolean {
-    for (const placeholder of map.keys()) {
-        if (text.split(placeholder).length !== 2) return false;
-    }
-    return true;
 }
 
 const correctionCache = new Map<string, string>();
@@ -276,175 +235,38 @@ function aiPrompt(): string {
         "Answer ONLY with the corrected message, without quotes or explanation.";
 }
 
-// ── Offline correction (engine.ts, run by native.ts) ───────────────────────────
+// ── AI correction (Mistral) ────────────────────────────────────────────────────
 
-let namesCache: { at: number; names: Set<string>; } | null = null;
+let lastWarning = 0;
 
-/** usernames and nicknames: never "fixed" into a dictionary word */
-function knownNames(): Set<string> {
-    if (namesCache && Date.now() - namesCache.at < 60_000) return namesCache.names;
-    const names = new Set<string>();
-    const add = (s?: string | null) => {
-        for (const w of s?.toLowerCase().match(/\p{L}+/gu) ?? []) if (w.length >= 3) names.add(w);
-    };
-    try {
-        for (const user of Object.values(UserStore.getUsers())) {
-            add(user.username);
-            add(user.globalName);
-        }
-    } catch { }
-    try {
-        const guildId = SelectedGuildStore.getGuildId();
-        if (guildId) for (const member of GuildMemberStore.getMembers(guildId)) add(member.nick);
-    } catch { }
-    namesCache = { at: Date.now(), names };
-    return names;
+function warnOnce(message: string) {
+    if (Date.now() - lastWarning < 10 * 60_000) return;
+    lastWarning = Date.now();
+    showToast(message, Toasts.Type.FAILURE);
 }
 
-async function correctLocally(text: string): Promise<string> {
-    if (!Native?.correct) return text;
-    const { masked, map } = maskProtectedTokens(text, false);
-    const names = knownNames();
-    const protectedWords = [...new Set(masked.toLowerCase().match(/\p{L}+/gu) ?? [])].filter(w => names.has(w));
-
-    try {
-        const corrected = await Native.correct(masked, {
-            language: settings.store.language ?? "fr",
-            punctuation: settings.store.punctuation,
-            finalPeriod: settings.store.finalPeriod,
-            frenchSpacing: settings.store.frenchSpacing,
-            protectedWords,
-        });
-        if (!corrected || !hasAllPlaceholdersExactlyOnce(corrected, map)) return text;
-        return unmaskTokens(corrected, map);
-    } catch (e) {
-        console.warn("[AutoCorrect] Offline correction error:", e);
-        return text;
-    }
-}
-
-// ── Grammar pass (LanguageTool, run by native.ts) ──────────────────────────────
-
-/** mentions, links, slang, custom words and nicknames: LanguageTool must not touch them */
-function protectedRanges(text: string): Array<[number, number]> {
-    const custom = customWordsRegex();
-    const regexes = [...PROTECTED_REGEXES, INTENTIONAL_TOKEN_REGEX, ...(custom ? [custom] : [])];
-    const ranges = regexes.flatMap(re => [...text.matchAll(re)].map((m): [number, number] => [m.index, m.index + m[0].length]));
-    const names = knownNames();
-    for (const m of text.matchAll(/\p{L}+/gu)) {
-        if (names.has(m[0].toLowerCase())) ranges.push([m.index, m.index + m[0].length]);
-    }
-    return ranges;
-}
-
-let lastStatusToast = 0;
-
-/** Tells once in a while why grammar is skipped while the local server gets ready. */
-async function notifyLocalServerNotReady() {
-    if (Date.now() - lastStatusToast < 60_000) return;
-    const status = await Native.getLocalServerStatus();
-    if (status.state === "ready") return;
-    lastStatusToast = Date.now();
-    const message = status.state === "error"
-        ? `AutoCorrect : LanguageTool n'a pas pu démarrer (${status.error}). Seule l'orthographe est corrigée.`
-        : status.state === "downloading" || status.state === "extracting"
-            ? `AutoCorrect : installation de LanguageTool (${status.percent} %). Seule l'orthographe est corrigée en attendant.`
-            : "AutoCorrect : LanguageTool démarre. Seule l'orthographe est corrigée en attendant.";
-    showToast(message, Toasts.Type.MESSAGE);
-    if (status.state !== "starting") void Native.startLocalServer(settings.store.language ?? "fr");
-}
-
-/**
- * French only: chat homophones ("qui et chaud", "t'est", "on ses vu") and
- * Grammalecte (et/est, a/à, m'a/ma, peu/peut, conjugation, participles,
- * agreement), run on this computer in a few milliseconds.
- */
-async function correctFrench(text: string): Promise<string> {
-    if ((settings.store.language ?? "fr") !== "fr" || settings.store.grammar === "off" || !Native?.correctFrenchGrammar) return text;
-    try {
-        return await Native.correctFrenchGrammar(text, protectedRanges(text));
-    } catch (e) {
-        console.warn("[AutoCorrect] Grammalecte failed, message kept as is:", e);
-        return text;
-    }
-}
-
-async function correctGrammar(text: string): Promise<string> {
-    const mode = settings.store.grammar ?? "local";
-    if (mode === "off" || !Native?.checkGrammar) return text;
-    try {
-        if (mode === "local") {
-            const status = await Native.getLocalServerStatus();
-            if (status.state !== "ready") {
-                void notifyLocalServerNotReady();
-                return text;
-            }
-        }
-        // a fix can reveal the next one ("jai oublier" → "j'ai oublier" → "j'ai oublié"):
-        // a second pass on this computer, where checks are free
-        let result = text;
-        for (let pass = 0; pass < (mode === "local" ? 2 : 1); pass++) {
-            const fixes = await Native.checkGrammar(result, settings.store.language ?? "fr", mode as "local" | "online", protectedRanges(result));
-            if (!fixes.length) break;
-            let limit = result.length;
-            // from the end so the earlier offsets stay valid; overlapping fixes are skipped
-            for (const { offset, length, replacement } of fixes.sort((a, b) => b.offset - a.offset)) {
-                const end = offset + length;
-                if (end > limit) continue;
-                result = result.slice(0, offset) + replacement + result.slice(end);
-                limit = offset;
-            }
-        }
-        return result;
-    } catch (e) {
-        console.warn("[AutoCorrect] LanguageTool unavailable, message kept as is:", e);
-        return text;
-    }
-}
-
-// ── AI correction (Mistral, then Groq) ─────────────────────────────────────────
-
-let lastKeyWarning = 0;
-
-/** The model's corrected text, or null when no model answered. */
 async function askModel(masked: string): Promise<string | null> {
-    const system = aiPrompt();
     const key = settings.store.mistralApiKey?.trim();
-    if (key && Native?.mistralCorrect) {
-        const answer = await Native.mistralCorrect(key, system, masked);
-        if (answer.ok) return answer.text;
-        console.warn(`[AutoCorrect] Mistral unavailable (${answer.status}): ${answer.error}`);
-        if ((answer.status === 401 || answer.status === 403) && Date.now() - lastKeyWarning > 10 * 60_000) {
-            lastKeyWarning = Date.now();
-            showToast("AutoCorrect : la clé Mistral est refusée, vérifie-la dans les réglages du plugin.", Toasts.Type.FAILURE);
-        }
+    if (!key) {
+        warnOnce("AutoCorrect : ajoute ta clé Mistral dans les réglages du plugin pour corriger tes messages.");
+        return null;
     }
-    if (settings.store.groqFallback && await hasAnyAIKey()) {
-        try {
-            const text = await groqChat({
-                messages: [
-                    { role: "system", content: system },
-                    { role: "user", content: masked },
-                ],
-                temperature: 0,
-                // GPT-OSS reasons before answering: leave room for both
-                maxTokens: Math.min(4096, Math.max(768, Math.ceil(masked.length * 1.5))),
-                reasoningEffort: "low",
-                forceModel: "openai/gpt-oss-120b",
-            });
-            if (text?.trim()) return text;
-        } catch (e: any) {
-            console.warn("[AutoCorrect] Groq unavailable:", e?.message ?? e);
-        }
-    }
+    const answer = await Native.mistralCorrect(key, aiPrompt(), masked);
+    if (answer.ok) return answer.text;
+    console.warn(`[AutoCorrect] Mistral unavailable (${answer.status}): ${answer.error}`);
+    warnOnce(answer.status === 401 || answer.status === 403
+        ? "AutoCorrect : la clé Mistral est refusée, vérifie-la dans les réglages du plugin."
+        : answer.status === 429
+            ? "AutoCorrect : limite Mistral atteinte, message envoyé sans correction."
+            : "AutoCorrect : Mistral ne répond pas, message envoyé sans correction.");
     return null;
 }
 
 /**
- * Corrects with the AI and keeps only its word-for-word fixes. Returns null when
- * no model is available, so the local correction runs instead.
+ * Corrects with the AI and keeps only its word-for-word fixes. Returns the text
+ * as typed when Mistral does not answer.
  */
-async function correctWithAI(text: string): Promise<string | null> {
+async function correctWithAI(text: string): Promise<string> {
     if (text.trim().length < 2) return text;
 
     const lang = settings.store.language ?? "fr";
@@ -454,12 +276,12 @@ async function correctWithAI(text: string): Promise<string | null> {
 
     const { masked, map } = maskProtectedTokens(text);
     const answer = await askModel(masked);
-    if (answer == null) return null;
+    if (answer == null) return text;
 
     const cleaned = answer.trim().replace(/^["«“]\s*([\s\S]*?)\s*["»”]$/, "$1");
     if (isRefusalResponse(cleaned)) {
-        console.warn("[AutoCorrect] the model refused, local correction used", { text, answer });
-        return null;
+        console.warn("[AutoCorrect] the model refused, message kept as is", { text, answer });
+        return text;
     }
 
     // words added, removed or reworded by the model are undone here; a placeholder
@@ -528,17 +350,9 @@ const AutoCorrectChatBarButton: ChatBarButtonFactory = ({ type }) => {
 export default definePlugin({
     name: "AutoCorrect",
     enabledByDefault: true,
-    description: "Corrects spelling, conjugation, agreements and homophones word for word before sending or editing. With a free Mistral key the AI corrects and the plugin undoes any added, removed or reworded word; otherwise Grammalecte and LanguageTool run on this computer. Slang and insults are kept and spelled right.",
+    description: "Corrects spelling, conjugation, agreements and homophones with Mistral before sending or editing. Any word the AI adds, removes or rewords is undone. Needs a free Mistral API key",
     authors: [{ name: "Zenkord", id: 0n }],
     settings,
-
-    start() {
-        // downloads the dictionaries once (≈ 9 MB), then loads them from the cache
-        Native?.warmup?.();
-        if ((settings.store.grammar ?? "local") === "off") return;
-        if ((settings.store.language ?? "fr") === "fr") void Native?.startGrammalecte?.();
-        if (settings.store.grammar === "local" || settings.store.grammar == null) void Native?.startLocalServer?.(settings.store.language ?? "fr");
-    },
 
     chatBarButton: {
         icon: () => <AutoCorrectIcon enabled={settings.store.isActive} />,
@@ -566,13 +380,7 @@ async function correctBeforeSending(message: { content: string; }, isEdit: boole
     // bot commands ("!play", ".help", "-skip"…) are sent untouched
     if (/^[!./$+%=;?-]\S/.test(original.trimStart())) return;
 
-    // the AI first; the local correction when no model answers
-    let corrected = await correctWithAI(original);
-    if (corrected == null) {
-        corrected = await correctLocally(original);
-        corrected = await correctFrench(corrected);
-        corrected = await correctGrammar(corrected);
-    }
+    const corrected = await correctWithAI(original);
     if (!corrected || corrected === original) return;
 
     if (!settings.store.preview) {

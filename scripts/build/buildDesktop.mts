@@ -65,7 +65,6 @@ if (watch) {
             inject: ["./scripts/build/injectReact.mjs"],
             jsxFactory: "VencordCreateElement",
             jsxFragment: "VencordFragment",
-            external: ["@Zenkord/types/*", "@zenkord/types/*"],
             plugins: [vencordDep, includeDirPlugin("patches", "src/zenkord/renderer/patches")],
             footer: { js: "//# sourceURL=VesktopRenderer" }
         })
@@ -89,7 +88,6 @@ if (watch) {
             inject: ["./scripts/build/injectReact.mjs"],
             jsxFactory: "VencordCreateElement",
             jsxFragment: "VencordFragment",
-            external: ["@Zenkord/types/*", "@zenkord/types/*"],
             plugins: [vencordDep, includeDirPlugin("patches", "src/zenkord/renderer/patches")],
             footer: { js: "//# sourceURL=VesktopRenderer" }
         })

@@ -281,10 +281,12 @@ export default definePlugin({
     patches: [
         {
             find: "}renderPlayIcon(){",
-            replacement: {
-                match: /this\.renderAudio\(\):this\.renderVideo\(\)/,
-                replace: "$&,$self.renderVisualizer(this)",
-            },
+            replacement: [
+                {
+                    match: /this\.renderAudio\(\):this\.renderVideo\(\i\)/,
+                    replace: "$&,$self.renderVisualizer(this)",
+                },
+            ],
         },
     ],
 

@@ -7,10 +7,9 @@
 import { CogWheel } from "@components/Icons";
 import { classNameFactory } from "@utils/css";
 import { classes } from "@utils/misc";
+import { LazyComponent } from "@utils/react";
 import { React, TextInput, useCallback, useEffect, useMemo, useRef, useState } from "@webpack/common";
 import type { KeyboardEvent } from "react";
-
-const { memo } = React;
 
 import type { CommandActionIntent } from "../registry";
 
@@ -47,7 +46,7 @@ function parseShortcut(shortcut: string): string[] {
     });
 }
 
-export const CommandPaletteActionsMenu = memo(function CommandPaletteActionsMenu({ actions, title, onClose, onAction, isClosing }: CommandPaletteActionsMenuProps) {
+function CommandPaletteActionsMenuImpl({ actions, title, onClose, onAction, isClosing }: CommandPaletteActionsMenuProps) {
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedIndex, setSelectedIndex] = useState(0);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -202,4 +201,7 @@ export const CommandPaletteActionsMenu = memo(function CommandPaletteActionsMenu
             </div>
         </div>
     );
-});
+}
+
+// memo résolu en lazy : React n'est pas encore dispo au chargement du module
+export const CommandPaletteActionsMenu = LazyComponent(() => React.memo(CommandPaletteActionsMenuImpl));

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { addProfileSection, removeProfileSection } from "@api/ProfileSections";
 import { BaseText } from "@components/BaseText";
 import ErrorBoundary from "@components/ErrorBoundary";
 import definePlugin from "@utils/types";
@@ -89,36 +90,10 @@ const UserIDSection = ErrorBoundary.wrap(({ userId }: { userId: string; }) => (
 
 export default definePlugin({
     name: "ShowID",
+    dependencies: ["ProfileSectionsAPI"],
     description: "Shows the user ID in Discord profiles, below the 'Member Since' section.",
     authors: [{ name: "zenkord", id: 0n }],
     enabledByDefault: true,
-
-    patches: [
-        // dm user sidebar
-        {
-            find: "#{intl::PROVISIONAL_ACCOUNT}),headingIcon:",
-            replacement: {
-                match: /(#{intl::USER_PROFILE_MEMBER_SINCE}\),.{0,100}userId:(\i\.id)}\)}\))/,
-                replace: "$1,$self.renderProfileID({userId:$2,isSideBar:true})",
-            }
-        },
-        // user profile modal
-        {
-            find: ",applicationRoleConnection:",
-            replacement: {
-                match: /(#{intl::USER_PROFILE_MEMBER_SINCE}\),.{0,100}userId:(\i\.id),.{0,100}}\)}\)),/,
-                replace: "$1,$self.renderProfileID({userId:$2,isSideBar:false}),",
-            }
-        },
-        // user profile modal v2
-        {
-            find: ".MODAL_V2,onClose:",
-            replacement: {
-                match: /(#{intl::USER_PROFILE_MEMBER_SINCE}\),.{0,100}userId:(\i\.id),.{0,100}}\)}\)),/,
-                replace: "$1,$self.renderProfileID({userId:$2,isSideBar:false}),",
-            }
-        }
-    ],
 
     renderProfileID({ userId, isSideBar }: { userId: string, isSideBar: boolean }) {
         if (!userId) return null;
@@ -134,6 +109,9 @@ export default definePlugin({
     },
 
     start() {
-        console.log("[ShowID] Plugin started using ProfileSections native patches.");
+        addProfileSection("ShowID", props => this.renderProfileID(props));
+    },
+    stop() {
+        removeProfileSection("ShowID");
     }
 });

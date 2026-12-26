@@ -6,7 +6,6 @@
 
 import { definePluginSettings } from "@api/Settings";
 import definePlugin, { OptionType } from "@utils/types";
-import { moment } from "@webpack/common";
 
 // ─── Settings ────────────────────────────────────────────────────────────────
 
@@ -49,22 +48,32 @@ const settings = definePluginSettings({
 // is no need to re-render it every second.
 
 function RenderCozyText(date: Date) {
-    const fmt = settings.store.format ?? "HH:mm:ss";
-    return moment(date).format(fmt);
+    if (isNaN(+date)) return "";
+    return new Intl.DateTimeFormat(undefined, {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: settings.store.format !== "HH:mm:ss",
+    }).format(date);
 }
 
 function RenderCompactText(date: Date) {
-    const fmt = settings.store.format ?? "HH:mm:ss";
-    return settings.store.showInCompact
-        ? moment(date).format(fmt)
-        : moment(date).format("LT");
+    if (isNaN(+date)) return "";
+    const showSeconds = settings.store.showInCompact;
+    return new Intl.DateTimeFormat(undefined, {
+        hour: "2-digit",
+        minute: "2-digit",
+        ...(showSeconds ? { second: "2-digit" as const } : {}),
+        hour12: settings.store.format !== "HH:mm:ss",
+    }).format(date);
 }
 
 function RenderTooltipText(date: Date) {
-    const fmt = settings.store.format ?? "HH:mm:ss";
-    return settings.store.showInTooltip
-        ? moment(date).format(`dddd, MMMM D, YYYY [at] ${fmt}`)
-        : moment(date).format("LLLL");
+    if (isNaN(+date)) return "";
+    return new Intl.DateTimeFormat(undefined, {
+        dateStyle: "full",
+        timeStyle: settings.store.showInTooltip ? "medium" : "short",
+    }).format(date);
 }
 
 // ─── Plugin ───────────────────────────────────────────────────────────────────

@@ -79,7 +79,8 @@ export function isCorrectionOf(typed: string, fixed: string): boolean {
     const pb = plain(b);
     if (pa === pb) return true;
     // an elided pronoun is a word of its own: "t'es" → "es" drops it, "es" → "t'es" adds one
-    if (ELIDED.test(a) !== ELIDED.test(b)) return false;
+    if (ELIDED.test(a) && !ELIDED.test(b)) return false;
+    if (ELIDED.test(b) && !ELIDED.test(a) && (pa[0] !== pb[0] || pa.length < 4)) return false;
     // short words: one letter ("c'est" → "ce" is another word, "fou" → "fous" is not)
     const longest = Math.max(pa.length, pb.length);
     const limit = longest <= 4 ? 1 : longest <= 6 ? 2 : 3;
@@ -98,6 +99,8 @@ function isJoinOrSplit(typed: string[], fixed: string[]): boolean {
     if (!marked) return false;
     const pa = plain(typed.join(""));
     const pb = plain(fixed.join(""));
+    if (many.some(w => plain(w) === plain(one))) return false;
+    if (typed.length > 1) return levenshtein(pa, pb) <= 1;
     return levenshtein(pa, pb) <= Math.min(3, Math.max(1, Math.floor(Math.max(pa.length, pb.length) / 3)));
 }
 

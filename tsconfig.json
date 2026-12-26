@@ -113,12 +113,6 @@
             "@zenkordplugins/*": [
                 "./zenkordplugins/*"
             ],
-            "@equicordplugins/*": [
-                "./equicordplugins/*"
-            ],
-            "@illegalcordplugins/*": [
-                "./illegalcordplugins/*"
-            ],
             "main/*": [
                 "./zenkord/main/*"
             ],

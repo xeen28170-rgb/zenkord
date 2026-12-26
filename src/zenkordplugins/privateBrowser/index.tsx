@@ -112,7 +112,7 @@ export default definePlugin({
         FluxDispatcher.subscribe("YOUTUBE_TOGGLE", handleOtherPluginToggle);
         FluxDispatcher.subscribe("ZENKORDNEWS_TOGGLE", handleOtherPluginToggle);
 
-        Native.setup().catch(() => {});
+        Native?.setup().catch(() => {});
     },
 
     stop() {

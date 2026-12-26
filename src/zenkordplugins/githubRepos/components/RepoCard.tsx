@@ -5,9 +5,9 @@
  */
 
 import { BaseText } from "@components/BaseText";
-import { getLanguageColor } from "@equicordplugins/githubRepos/colors";
-import { RepoCardProps } from "@equicordplugins/githubRepos/types";
 import { React, Tooltip } from "@webpack/common";
+import { getLanguageColor } from "@zenkordplugins/githubRepos/colors";
+import { RepoCardProps } from "@zenkordplugins/githubRepos/types";
 
 import { cl } from "..";
 import { Star } from "./Star";

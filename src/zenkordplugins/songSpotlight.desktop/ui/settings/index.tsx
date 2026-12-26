@@ -8,20 +8,20 @@ import { BaseText } from "@components/BaseText";
 import { Button } from "@components/Button";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Flex } from "@components/Flex";
-import { apiConstants, deleteData, getData, saveData } from "@equicordplugins/songSpotlight.desktop/lib/api";
-import { presentOAuth2Modal } from "@equicordplugins/songSpotlight.desktop/lib/oauth2";
-import { useAuthorizationStore } from "@equicordplugins/songSpotlight.desktop/lib/stores/AuthorizationStore";
-import { useSongStore } from "@equicordplugins/songSpotlight.desktop/lib/stores/SongStore";
-import { cl } from "@equicordplugins/songSpotlight.desktop/lib/utils";
-import { Native } from "@equicordplugins/songSpotlight.desktop/service";
-import { Spinner } from "@equicordplugins/songSpotlight.desktop/ui/common";
-import SongList from "@equicordplugins/songSpotlight.desktop/ui/settings/SongList";
 import { UserData, UserDataSchema } from "@song-spotlight/api/structs";
 import { sid } from "@song-spotlight/api/util";
 import { readClipboard } from "@utils/clipboard";
 import { copyWithToast } from "@utils/discord";
 import { RenderModalProps } from "@vencord/discord-types";
 import { Alerts, Modal,openModal, Parser, showToast, Toasts, useCallback, useEffect, useMemo, useRef, useState } from "@webpack/common";
+import { apiConstants, deleteData, getData, saveData } from "@zenkordplugins/songSpotlight.desktop/lib/api";
+import { presentOAuth2Modal } from "@zenkordplugins/songSpotlight.desktop/lib/oauth2";
+import { useAuthorizationStore } from "@zenkordplugins/songSpotlight.desktop/lib/stores/AuthorizationStore";
+import { useSongStore } from "@zenkordplugins/songSpotlight.desktop/lib/stores/SongStore";
+import { cl } from "@zenkordplugins/songSpotlight.desktop/lib/utils";
+import { Native } from "@zenkordplugins/songSpotlight.desktop/service";
+import { Spinner } from "@zenkordplugins/songSpotlight.desktop/ui/common";
+import SongList from "@zenkordplugins/songSpotlight.desktop/ui/settings/SongList";
 
 interface ImportButtonProps {
     overwrite: boolean;

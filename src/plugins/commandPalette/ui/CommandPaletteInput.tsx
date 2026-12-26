@@ -6,9 +6,8 @@
 
 import { classNameFactory } from "@utils/css";
 import { classes } from "@utils/misc";
+import { LazyComponent } from "@utils/react";
 import { React, TextInput } from "@webpack/common";
-
-const { memo } = React;
 
 const cl = classNameFactory("vc-command-palette-");
 
@@ -26,7 +25,7 @@ interface CommandPaletteInputProps {
     children?: React.ReactNode;
 }
 
-export const CommandPaletteInput = memo(function CommandPaletteInput({
+function CommandPaletteInputImpl({
     value,
     onChange,
     placeholder,
@@ -58,4 +57,7 @@ export const CommandPaletteInput = memo(function CommandPaletteInput({
             {children}
         </div>
     );
-});
+}
+
+// memo résolu en lazy : React n'est pas encore dispo au chargement du module
+export const CommandPaletteInput = LazyComponent(() => React.memo(CommandPaletteInputImpl));

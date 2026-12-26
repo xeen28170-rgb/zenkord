@@ -54,6 +54,13 @@ const SettingsOptions: Record<string, Array<BooleanSetting | SettingsComponent>>
                 "Enable hardware video acceleration. This can improve performance of screenshare and video playback, but may cause graphical glitches and infinitely loading streams.",
             defaultValue: false,
             disabled: () => Settings.store.hardwareAcceleration === false
+        },
+        {
+            key: "reduceBackgroundActivity",
+            title: "Reduce Background Activity",
+            description:
+                "Allows Chromium to throttle timers and rendering when Zenkord is hidden or covered, which can lower CPU use. Background plugins may update less often. Requires a full restart.",
+            defaultValue: true
         }
     ],
     "User Interface": [

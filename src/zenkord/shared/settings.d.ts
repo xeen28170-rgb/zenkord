@@ -19,6 +19,7 @@ export interface Settings {
     disableSmoothScroll?: boolean;
     hardwareAcceleration?: boolean;
     hardwareVideoAcceleration?: boolean;
+    reduceBackgroundActivity?: boolean;
     arRPC?: boolean;
     arRPCDisabled?: boolean;
     arRPCDebug?: boolean;

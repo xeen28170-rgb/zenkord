@@ -12,9 +12,7 @@ import { runDiscordRequest } from "@utils/discordRequestQueue";
 import { ModalCloseButton, ModalContent, ModalHeader, ModalRoot, openModal } from "@utils/modal";
 import definePlugin, { OptionType } from "@utils/types";
 import { findByPropsLazy } from "@webpack";
-import { Forms, GuildStore, IconUtils,Menu, React, showToast, Toasts, UserStore } from "@webpack/common";
-
-const { useState, useEffect, useMemo } = React;
+import { Forms, GuildStore, IconUtils, Menu, showToast, Toasts, useEffect, useMemo, UserStore, useState } from "@webpack/common";
 
 const GuildActions = findByPropsLazy("leaveGuild");
 

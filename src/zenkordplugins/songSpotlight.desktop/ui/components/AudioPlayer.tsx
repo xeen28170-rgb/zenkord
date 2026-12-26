@@ -4,10 +4,10 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { logger } from "@equicordplugins/songSpotlight.desktop/lib/utils";
-import settings from "@equicordplugins/songSpotlight.desktop/settings";
 import { RenderInfoEntry, RenderInfoEntryAudio } from "@song-spotlight/api/handlers";
 import { showToast, Toasts, useCallback, useEffect, useMemo, useRef } from "@webpack/common";
+import { logger } from "@zenkordplugins/songSpotlight.desktop/lib/utils";
+import settings from "@zenkordplugins/songSpotlight.desktop/settings";
 import { RefObject } from "react";
 
 interface AudioItemProps {

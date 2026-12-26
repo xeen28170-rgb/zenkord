@@ -5,6 +5,7 @@
  */
 
 import { DataStore } from "@api/index";
+import { addProfileSection, removeProfileSection } from "@api/ProfileSections";
 import { definePluginSettings } from "@api/Settings";
 import { BaseText } from "@components/BaseText";
 import ErrorBoundary from "@components/ErrorBoundary";
@@ -187,34 +188,11 @@ const LastSeenSection = ErrorBoundary.wrap(
 
 export default definePlugin({
     name: "LastSeen",
+    dependencies: ["ProfileSectionsAPI"],
     description: "Shows when a user was last seen online, in their profile.",
     authors: [{ name: "zenkord", id: 0n }],
     enabledByDefault: true,
     settings,
-
-    patches: [
-        {
-            find: "#{intl::PROVISIONAL_ACCOUNT}),headingIcon:",
-            replacement: {
-                match: /(#{intl::USER_PROFILE_MEMBER_SINCE}\),.{0,100}userId:(\i\.id)}\)}\))/,
-                replace: "$1,$self.renderLastSeen({userId:$2,isSideBar:true})",
-            }
-        },
-        {
-            find: ",applicationRoleConnection:",
-            replacement: {
-                match: /(#{intl::USER_PROFILE_MEMBER_SINCE}\),.{0,100}userId:(\i\.id),.{0,100}}\)}\)),/,
-                replace: "$1,$self.renderLastSeen({userId:$2,isSideBar:false}),",
-            }
-        },
-        {
-            find: ".MODAL_V2,onClose:",
-            replacement: {
-                match: /(#{intl::USER_PROFILE_MEMBER_SINCE}\),.{0,100}userId:(\i\.id),.{0,100}}\)}\)),/,
-                replace: "$1,$self.renderLastSeen({userId:$2,isSideBar:false}),",
-            }
-        }
-    ],
 
     start() {
         FluxDispatcher.subscribe("PRESENCE_UPDATE", onPresenceUpdate);
@@ -223,6 +201,7 @@ export default definePlugin({
         FluxDispatcher.subscribe("VOICE_STATE_UPDATES", onVoiceStateUpdates);
         FluxDispatcher.subscribe("TYPING_START", onTypingStart);
         FluxDispatcher.subscribe("MESSAGE_REACTION_ADD", onReactionAdd);
+        addProfileSection("LastSeen", props => this.renderLastSeen(props));
         console.log("[LastSeen] Subscribed to all events.");
     },
 
@@ -233,6 +212,7 @@ export default definePlugin({
         FluxDispatcher.unsubscribe("VOICE_STATE_UPDATES", onVoiceStateUpdates);
         FluxDispatcher.unsubscribe("TYPING_START", onTypingStart);
         FluxDispatcher.unsubscribe("MESSAGE_REACTION_ADD", onReactionAdd);
+        removeProfileSection("LastSeen");
         flushLastSeen();
     },
 

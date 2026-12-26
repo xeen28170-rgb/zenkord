@@ -50,8 +50,7 @@
 
 .nai-panel .nai-scroll {
     flex: 1 1 auto;
-    overflow-y: auto;
-    overflow-x: hidden;
+    overflow: hidden auto;
     min-height: 0;
     scrollbar-width: thin;
     scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
@@ -169,7 +168,6 @@
 }
 
 @keyframes nai-pulse {
-
     0%,
     100% {
         opacity: 1;
@@ -210,8 +208,7 @@
 
 .nai-scroll {
     flex: 1 1 auto;
-    overflow-y: auto;
-    overflow-x: hidden;
+    overflow: hidden auto;
     padding: 0 !important;
     min-height: 0;
     isolation: isolate;
@@ -433,7 +430,6 @@
 }
 
 @keyframes nai-bob {
-
     0%,
     60%,
     100% {
@@ -487,7 +483,7 @@
     border-radius: 8px;
     padding: 11px 14px;
     overflow-x: auto;
-    font-family: "Consolas", "JetBrains Mono", "Monaco", monospace;
+    font-family: Consolas, "JetBrains Mono", Monaco, monospace;
     font-size: 13px;
     line-height: 1.5;
     margin: 5px 0;
@@ -497,7 +493,7 @@
     background: var(--background-secondary-alt, #1e1f22);
     border-radius: 4px;
     padding: 1px 5px;
-    font-family: "Consolas", "JetBrains Mono", "Monaco", monospace;
+    font-family: Consolas, "JetBrains Mono", Monaco, monospace;
     font-size: 13px;
     border: 1px solid var(--background-modifier-accent);
 }
